@@ -1,0 +1,5 @@
+# Official Python client for Ollama (the local AI model)
+ollama==0.6.5
+
+# Runs the tests
+pytest==9.2.0
