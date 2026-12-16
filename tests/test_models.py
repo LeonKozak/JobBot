@@ -1,0 +1,56 @@
+from datetime import date
+
+import pytest
+from pydantic import ValidationError
+
+from core.models import Job
+
+
+def valid_fields():
+    """The fields the AI fills, with made-up but valid values."""
+    return {
+        "company": "Acme",
+        "role": "Data Analyst",
+        "location": "Berlin",
+        "country": "Germany",
+        "work_mode": "hybrid",
+        "seniority": "junior",
+        "skills": ["Python", "SQL"],
+    }
+
+
+def test_valid_job_gets_defaults():
+    job = Job(**valid_fields())  # ** passes the dict's keys as named arguments
+
+    assert job.company == "Acme"
+    assert job.status == "applied"
+    assert job.date_added == date.today()
+    assert job.link is None
+
+
+def test_location_and_country_default_to_unknown():
+    fields = valid_fields()
+    del fields["location"]
+    del fields["country"]
+
+    job = Job(**fields)
+
+    assert job.location == "unknown"
+    assert job.country == "unknown"
+
+
+def test_bad_work_mode_is_rejected():
+    fields = valid_fields()
+    fields["work_mode"] = "office"
+
+    # pytest.raises passes only if the code inside raises this error
+    with pytest.raises(ValidationError):
+        Job(**fields)
+
+
+def test_missing_company_is_rejected():
+    fields = valid_fields()
+    del fields["company"]
+
+    with pytest.raises(ValidationError):
+        Job(**fields)

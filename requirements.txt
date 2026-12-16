@@ -1,5 +1,8 @@
 # Official Python client for Ollama (the local AI model)
 ollama==0.6.5
 
+# Checks that data has the right fields and types (used for the Job model)
+pydantic==2.14.4
+
 # Runs the tests
 pytest==9.2.0

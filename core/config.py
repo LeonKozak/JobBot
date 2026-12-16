@@ -1,4 +1,4 @@
-"""Settings for JobFill. The only place they are defined."""
+"""Settings for JobBot. The only place they are defined."""
 
 OLLAMA_HOST = "http://localhost:11434"  # where the Ollama app listens on my laptop
 MODEL = "qwen3.5:4b"

@@ -42,6 +42,8 @@ Add one line per new file here as it's created.
 - `core/config.py`: settings (Ollama address, model name, timeout).
 - `core/llm.py`: `ask(question)` sends one question to Ollama and returns the answer.
 - `tests/test_llm.py`: tests `ask()` with a fake AI.
+- `core/models.py`: the `Job` model (fields, allowed values, defaults).
+- `tests/test_models.py`: tests that `Job` accepts good data and rejects bad data.
 
 ## The Job model (table columns)
 | Field | Type | Notes |
