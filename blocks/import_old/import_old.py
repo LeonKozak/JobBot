@@ -80,7 +80,7 @@ def read_old_jobs(path: Path) -> tuple[list[Job], list[str]]:
     return jobs, notes
 
 
-def summarize(jobs: list[Job], notes: list[str], already_saved: int) -> str:
+def summarize(jobs: list[Job], notes: list[str]) -> str:
     """A short summary of what would be imported, for me to check before saving."""
 
     def counts(values):
@@ -99,10 +99,6 @@ def summarize(jobs: list[Job], notes: list[str], already_saved: int) -> str:
     if notes:
         lines.append('Empty cells filled with "unknown":')
         lines += [f"  {note}" for note in notes]
-    if already_saved:
-        lines.append(
-            f"Note: jobs.xlsx already has {already_saved} jobs; these are added after them."
-        )
     return "\n".join(lines)
 
 
@@ -111,10 +107,19 @@ def import_old(
 ) -> bool:
     """Show a summary of the old jobs and save them all only if I type "y" or "yes".
 
+    Refuses to run if jobs.xlsx already has jobs, so I can't import twice by accident.
     Returns True if saved.
     """
+    already_saved = len(storage.list_jobs(jobs_path))
+    if already_saved:
+        print(
+            f"{jobs_path.name} already has {already_saved} jobs, so the import won't run "
+            "(it would add the old jobs a second time). Nothing was saved."
+        )
+        return False
+
     jobs, notes = read_old_jobs(old_path)
-    print(summarize(jobs, notes, len(storage.list_jobs(jobs_path))))
+    print(summarize(jobs, notes))
 
     answer = input('\nImport these jobs? Type "y" to save, anything else to cancel: ')
     if answer.strip().lower() not in ("y", "yes"):

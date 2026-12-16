@@ -114,3 +114,53 @@ def test_locked_file_gives_a_clear_message(tmp_path, monkeypatch):
 
     with pytest.raises(storage.FileLockedError, match="Close jobs.xlsx in Excel"):
         storage.add_job(make_job(), path)
+
+
+def status_rules(path):
+    """Read back the colour rules in the file: {formula: colour}."""
+    sheet = load_workbook(path).active
+    rules = {}
+    for formatting in sheet.conditional_formatting:
+        for rule in formatting.rules:
+            # Excel stores colours with 2 extra letters in front (e.g. "00FFF2CC")
+            rules[rule.formula[0]] = rule.dxf.fill.fgColor.rgb[-6:]
+            assert str(formatting.sqref) == storage.COLOUR_RANGE  # the whole rows
+    return rules
+
+
+def test_new_file_gets_status_colours(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+
+    assert status_rules(path) == {
+        '$J2="applied"': "FFF2CC",  # light yellow
+        '$J2="interview"': "E2EFDA",  # light green
+        '$J2="rejected"': "EDEDED",  # light grey
+    }
+
+
+def test_status_column_is_j():
+    # The formulas say $J; this fails if a new field ever moves the status column
+    assert storage.COLUMNS[9] == "status"
+
+
+def test_colours_are_added_to_an_existing_file_without_them(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    old = Workbook()  # a file made before colour coding existed
+    old.active.append(storage.COLUMNS)
+    old.save(path)
+    assert status_rules(path) == {}
+
+    storage.add_job(make_job(), path)
+
+    assert len(status_rules(path)) == 3
+
+
+def test_colours_are_not_added_twice(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    for _ in range(3):  # _ means "I don't need the loop number"
+        storage.add_job(make_job(), path)
+
+    sheet = load_workbook(path).active
+    rule_count = sum(len(formatting.rules) for formatting in sheet.conditional_formatting)
+    assert rule_count == 3

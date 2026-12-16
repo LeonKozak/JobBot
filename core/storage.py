@@ -4,6 +4,9 @@ from datetime import datetime
 from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
+from openpyxl.formatting.rule import FormulaRule
+from openpyxl.styles import PatternFill
+from openpyxl.utils import get_column_letter
 
 from core import config
 from core.models import Job
@@ -12,6 +15,17 @@ from core.models import Job
 COLUMNS = list(Job.model_fields)
 LINK_COLUMN = COLUMNS.index("link") + 1  # Excel counts columns from 1, Python from 0
 DATE_COLUMN = COLUMNS.index("date_added") + 1
+STATUS_COLUMN = COLUMNS.index("status") + 1
+
+# Row colour for each status (hex colours, like in Excel's "More Colors")
+STATUS_COLOURS = {
+    "applied": "FFF2CC",  # light yellow
+    "interview": "E2EFDA",  # light green
+    "rejected": "EDEDED",  # light grey
+}
+# The rows the colours apply to: every column, from row 2 (below the header) to
+# Excel's last row, so rows added later (by the program or by hand) are covered too.
+COLOUR_RANGE = f"A2:{get_column_letter(len(COLUMNS))}1048576"
 
 
 class FileLockedError(Exception):
@@ -49,6 +63,7 @@ def add_jobs(jobs: list[Job], path: Path = config.JOBS_FILE) -> None:
             link_cell.hyperlink = job.link  # makes the cell clickable
             link_cell.style = "Hyperlink"  # Excel's blue, underlined link style
 
+    _add_status_colours(sheet)  # also adds them to an older file that lacks them
     path.parent.mkdir(parents=True, exist_ok=True)  # make the folder if it's missing
     _save(workbook, path)
 
@@ -70,6 +85,40 @@ def list_jobs(path: Path = config.JOBS_FILE) -> list[Job]:
             values["date_added"] = values["date_added"].date()
         jobs.append(Job(**values))
     return jobs
+
+
+def _status_formula(status: str) -> str:
+    """The Excel formula that is true for rows with this status.
+
+    $J2 means: column J (status) is fixed by the $, and the row number 2 shifts for
+    each row, so Excel checks every row's own status. Excel's = ignores capitals,
+    so "Interview" typed by hand also matches.
+    """
+    status_letter = get_column_letter(STATUS_COLUMN)
+    return f'${status_letter}2="{status}"'
+
+
+def _add_status_colours(sheet) -> None:
+    """Add the conditional formatting that colours each row by its status.
+
+    Excel re-checks these rules whenever a cell changes, so a status I change by
+    hand in Excel gets the right colour at once. Rules already in the file are not
+    added a second time.
+    """
+    existing = {
+        formula
+        for formatting in sheet.conditional_formatting  # each block of rules in the file
+        for rule in formatting.rules
+        for formula in rule.formula
+    }
+    for status, colour in STATUS_COLOURS.items():
+        formula = _status_formula(status)
+        if formula in existing:
+            continue
+        fill = PatternFill(start_color=colour, end_color=colour, fill_type="solid")
+        sheet.conditional_formatting.add(
+            COLOUR_RANGE, FormulaRule(formula=[formula], fill=fill)
+        )
 
 
 def _open(path: Path):

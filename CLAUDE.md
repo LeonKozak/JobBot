@@ -63,6 +63,8 @@ Add one line per new file here as it's created.
 - `core/storage.py`: `add_job()`, `add_jobs()` (many, one save) and `list_jobs()` on
   `data/jobs.xlsx`; raises
   `FileLockedError` ("Close jobs.xlsx in Excel and try again") if Excel has it open.
+  Colours each row by status with Excel conditional formatting (applied = light yellow,
+  interview = light green, rejected = light grey); added on save if the file lacks it.
 - `tests/test_storage.py`: tests storage on a temporary Excel file.
 - `blocks/extract/review.py`: `format_job()` shows the fields; `review_and_save()` saves
   only on "y"/"yes", "e" edits a field (`edit_field()`), and it retries if Excel has the file open.
@@ -72,6 +74,7 @@ Add one line per new file here as it's created.
 - `tests/test_cli.py`: tests the `add` command with the model and typing faked.
 - `blocks/import_old/import_old.py`: one-time import of `data/Applications.xlsx` (no AI):
   maps old columns to `Job`, shows a summary, saves all on "y"/"yes" via `storage.add_jobs()`.
+  Refuses to run if `jobs.xlsx` already has jobs.
 - `tests/test_import_old.py`: tests the import on a made-up old sheet.
 - `tests/test_models.py`: tests that `Job` accepts good data and rejects bad data.
 

@@ -63,14 +63,29 @@ def test_empty_cells_become_unknown(tmp_path):
 def test_summary_shows_counts_and_notes(tmp_path):
     jobs, notes = import_old.read_old_jobs(make_old_file(tmp_path / "old.xlsx"))
 
-    summary = import_old.summarize(jobs, notes, already_saved=2)
+    summary = import_old.summarize(jobs, notes)
 
     assert "Found 3 jobs" in summary
     assert "applied 1" in summary and "rejected 1" in summary and "interview 1" in summary
     assert "with link:  2 of 3" in summary
     assert "2026-03-01 to 2026-05-03" in summary
     assert "row 4: no Company Name" in summary
-    assert "already has 2 jobs" in summary
+
+
+def test_refuses_if_jobs_file_already_has_jobs(tmp_path, monkeypatch, capsys):
+    old = make_old_file(tmp_path / "old.xlsx")
+    jobs_path = tmp_path / "jobs.xlsx"
+    jobs, notes = import_old.read_old_jobs(old)
+    storage.add_job(jobs[0], jobs_path)  # jobs.xlsx already has 1 job
+
+    def must_not_ask(prompt):
+        raise AssertionError("it should stop before asking")
+
+    monkeypatch.setattr("builtins.input", must_not_ask)
+
+    assert import_old.import_old(old, jobs_path) is False
+    assert "already has 1 jobs" in capsys.readouterr().out
+    assert len(storage.list_jobs(jobs_path)) == 1  # nothing added
 
 
 def test_y_imports_all_jobs(tmp_path, monkeypatch):
