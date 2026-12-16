@@ -4,7 +4,8 @@ ollama==0.6.5
 # Checks that data has the right fields and types (used for the Job model)
 pydantic==2.14.4
 
-# Reads and writes Excel (.xlsx) files, used only by core/storage.py
+# Reads and writes Excel (.xlsx) files: core/storage.py, and reading the old sheet in
+# blocks/import_old/
 openpyxl==3.1.5
 
 # Runs the tests

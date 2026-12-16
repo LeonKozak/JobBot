@@ -10,12 +10,14 @@ class FakeClient:
     """Stands in for ollama.Client, so the test never calls the real model."""
 
     last_format = "not called"  # remembers what format the last chat() got
+    last_options = "not called"  # and what options (e.g. temperature) it got
 
     def __init__(self, host, timeout):
         pass
 
-    def chat(self, model, messages, think, format):
+    def chat(self, model, messages, think, format, options):
         FakeClient.last_format = format
+        FakeClient.last_options = options
         # SimpleNamespace makes a quick object with attributes, so the fake answer
         # can be read the same way as a real one: response.message.content
         return SimpleNamespace(message=SimpleNamespace(content="Hello from the fake AI"))
@@ -27,6 +29,15 @@ def test_ask_returns_the_answer(monkeypatch):
 
     assert llm.ask("Hi") == "Hello from the fake AI"
     assert FakeClient.last_format is None  # no schema means a normal text answer
+    assert FakeClient.last_options is None  # no temperature means the model's default
+
+
+def test_ask_passes_the_temperature_to_ollama(monkeypatch):
+    monkeypatch.setattr(llm.ollama, "Client", FakeClient)
+
+    llm.ask("Hi", temperature=0)
+
+    assert FakeClient.last_options == {"temperature": 0}
 
 
 def test_ask_passes_the_schema_to_ollama(monkeypatch):
@@ -51,12 +62,21 @@ def fake_answers(monkeypatch, answers):
     """
     questions = []
 
-    def fake_ask(question, schema=None):
+    def fake_ask(question, schema=None, temperature=None):
         questions.append(question)
+        fake_ask.temperature = temperature  # remember it, so a test can check it
         return answers[len(questions) - 1]
 
     monkeypatch.setattr(llm, "ask", fake_ask)
     return questions
+
+
+def test_ask_json_uses_temperature_0(monkeypatch):
+    fake_answers(monkeypatch, ['{"name": "Rex", "age": 3}'])
+
+    llm.ask_json("Describe a pet", Pet)
+
+    assert llm.ask.temperature == 0  # llm.ask is the fake here
 
 
 def test_ask_json_returns_a_checked_object(monkeypatch):

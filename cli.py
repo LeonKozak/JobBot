@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from blocks.extract.extract import extract_job
 from blocks.extract.review import review_and_save
+from blocks.import_old.import_old import import_old
 from core import config
 
 END_WORD = "END"
@@ -58,10 +59,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m cli", description="JobBot")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("add", help="paste a job ad and save it as a new row")
+    commands.add_parser("import-old", help="one-time import of data/Applications.xlsx")
 
     args = parser.parse_args()
     if args.command == "add":
         add()
+    elif args.command == "import-old":
+        import_old()
 
 
 # This runs main() only when the file is run as a program, not when a test imports it

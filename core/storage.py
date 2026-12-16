@@ -19,8 +19,14 @@ class FileLockedError(Exception):
 
 
 def add_job(job: Job, path: Path = config.JOBS_FILE) -> None:
-    """Add one job as a new row at the bottom of the table.
+    """Add one job as a new row at the bottom of the table."""
+    add_jobs([job], path)
 
+
+def add_jobs(jobs: list[Job], path: Path = config.JOBS_FILE) -> None:
+    """Add several jobs as new rows at the bottom of the table, with one save.
+
+    One save means all or nothing: if the file is locked, no row is added.
     Creates the file (with a header row) if it doesn't exist yet.
     """
     if path.exists():
@@ -30,17 +36,18 @@ def add_job(job: Job, path: Path = config.JOBS_FILE) -> None:
         workbook.active.append(COLUMNS)  # header row
     sheet = workbook.active
 
-    values = job.model_dump()  # the Job as a dict: {"company": "Acme", ...}
-    values["skills"] = ", ".join(job.skills)  # ["Python", "SQL"] -> "Python, SQL"
-    sheet.append([values[column] for column in COLUMNS])
+    for job in jobs:
+        values = job.model_dump()  # the Job as a dict: {"company": "Acme", ...}
+        values["skills"] = ", ".join(job.skills)  # ["Python", "SQL"] -> "Python, SQL"
+        sheet.append([values[column] for column in COLUMNS])
 
-    row = sheet.max_row  # the row we just added
-    # A Python date becomes a real Excel date; this sets how Excel shows it.
-    sheet.cell(row, DATE_COLUMN).number_format = "yyyy-mm-dd"
-    if job.link:
-        link_cell = sheet.cell(row, LINK_COLUMN)
-        link_cell.hyperlink = job.link  # makes the cell clickable
-        link_cell.style = "Hyperlink"  # Excel's blue, underlined link style
+        row = sheet.max_row  # the row we just added
+        # A Python date becomes a real Excel date; this sets how Excel shows it.
+        sheet.cell(row, DATE_COLUMN).number_format = "yyyy-mm-dd"
+        if job.link:
+            link_cell = sheet.cell(row, LINK_COLUMN)
+            link_cell.hyperlink = job.link  # makes the cell clickable
+            link_cell.style = "Hyperlink"  # Excel's blue, underlined link style
 
     path.parent.mkdir(parents=True, exist_ok=True)  # make the folder if it's missing
     _save(workbook, path)

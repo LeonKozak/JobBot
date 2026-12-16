@@ -43,6 +43,40 @@ def test_add_then_list_gives_the_same_jobs(tmp_path):
     assert storage.list_jobs(path) == [first, second]
 
 
+def test_add_jobs_adds_many_with_one_save(tmp_path, monkeypatch):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(company="First"), path)
+    jobs = [make_job(company="Second"), make_job(company="Third", link=None)]
+
+    saves = []
+    real_save = Workbook.save
+
+    def counting_save(self, filename):
+        saves.append(1)
+        real_save(self, filename)
+
+    monkeypatch.setattr(Workbook, "save", counting_save)
+
+    storage.add_jobs(jobs, path)
+
+    assert len(saves) == 1
+    assert [job.company for job in storage.list_jobs(path)] == ["First", "Second", "Third"]
+
+
+def test_add_jobs_on_a_locked_file_adds_nothing(tmp_path, monkeypatch):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+
+    def locked_save(self, filename):
+        raise PermissionError("file is locked")
+
+    monkeypatch.setattr(Workbook, "save", locked_save)
+
+    with pytest.raises(storage.FileLockedError):
+        storage.add_jobs([make_job(company="New")] * 3, path)
+    assert len(storage.list_jobs(path)) == 1  # still only the first job
+
+
 def test_new_file_has_a_header_and_skills_as_text(tmp_path):
     path = tmp_path / "jobs.xlsx"
     storage.add_job(make_job(), path)

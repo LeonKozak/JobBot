@@ -53,13 +53,15 @@ Add one line per new file here as it's created.
 - `requirements.txt`: the libraries, with pinned versions.
 - `core/config.py`: settings (Ollama address, model name, timeout).
 - `core/llm.py`: `ask(question)` sends one question to Ollama and returns the answer;
-  `ask_json(prompt, model)` asks for JSON and checks it with a pydantic model (retries ≤2).
+  `ask_json(prompt, model)` asks for JSON at temperature 0 and checks it with a pydantic
+  model (retries ≤2).
 - `tests/test_llm.py`: tests `ask()` and `ask_json()` with a fake AI.
 - `core/models.py`: `JobDetails` (the 7 fields the AI fills) and `Job` (adds link,
   date_added, status).
 - `blocks/extract/extract.py`: the job-ad prompt (`build_prompt`) and `extract_job(text)`.
 - `tests/test_extract.py`: tests the prompt and `extract_job()` with a fake AI.
-- `core/storage.py`: `add_job()` and `list_jobs()` on `data/jobs.xlsx`; raises
+- `core/storage.py`: `add_job()`, `add_jobs()` (many, one save) and `list_jobs()` on
+  `data/jobs.xlsx`; raises
   `FileLockedError` ("Close jobs.xlsx in Excel and try again") if Excel has it open.
 - `tests/test_storage.py`: tests storage on a temporary Excel file.
 - `blocks/extract/review.py`: `format_job()` shows the fields; `review_and_save()` saves
@@ -68,6 +70,9 @@ Add one line per new file here as it's created.
 - `cli.py`: the commands; `add` reads a pasted ad (until END), asks for the link, extracts,
   shows the fields and saves on "y".
 - `tests/test_cli.py`: tests the `add` command with the model and typing faked.
+- `blocks/import_old/import_old.py`: one-time import of `data/Applications.xlsx` (no AI):
+  maps old columns to `Job`, shows a summary, saves all on "y"/"yes" via `storage.add_jobs()`.
+- `tests/test_import_old.py`: tests the import on a made-up old sheet.
 - `tests/test_models.py`: tests that `Job` accepts good data and rejects bad data.
 
 ## The Job model (table columns)
@@ -101,6 +106,7 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
 - Activate the venv: `.venv\Scripts\activate`
 - Run the tests: `python -m pytest`
 - Add a job: `python -m cli add`
+- Import the old sheet (once): `python -m cli import-old`
 
 ## Facts learned
 - qwen3.5:4b on my laptop (CPU only): ~17 s for the first call, ~6 s after that.
@@ -112,4 +118,16 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
   ("unknown") made them optional in the schema, so the model could skip them. Fix: no default (required
   in the schema) + the prompt explains country codes (UA = Ukraine, PL, ES).
 - The model invented a skill ("SQL" for Block 1 ad B, not in the ad). Fix: the prompt says to list
-  only skills the ad names explicitly. Not yet re-checked with the real model.
+  only skills the ad names explicitly.
+- Re-run after both fixes: Block 1 ad A all 7 fields right (Lviv, Ukraine), so the country-code
+  fix works. Block 1 ad B: SQL gone, so the skills fix works.
+- New problem in that re-run: Block 1 ad B's location came back "UK, Spain". The ad only says the
+  company is expanding there, not where this job is. Fix: the prompt says to fill
+  location/country only if the ad says where this job is based (markets, offices and
+  expansion plans don't count), and country is one country or "unknown".
+- Block 1 ad B re-run with that stricter prompt: it over-corrected. Location came back "Italy"
+  (from "Our story began in Italy") and skills came back empty, although the ad names
+  Python, pandas, scikit-learn, mlflow, Spark and Airflow. Decision: no more prompt tweaks
+  by hand; Block 2 evals will measure prompt changes. Real eval ads go in
+  `data/eval_cases/` (private), made-up versions in `evals/cases/`.
+- `ask_json()` now uses temperature 0, so the same ad should give the same answer each time.
