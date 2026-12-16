@@ -6,8 +6,9 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-class Job(BaseModel):
-    # Filled by the AI
+class JobDetails(BaseModel):
+    """The fields the AI fills. Nothing else is shown to the AI."""
+
     company: str
     role: str
     location: str = "unknown"  # as written in the ad
@@ -17,7 +18,11 @@ class Job(BaseModel):
     seniority: Literal["intern", "junior", "mid", "senior", "unknown"]
     skills: list[str]
 
-    # Filled by the program or by me, never by the AI
+
+class Job(JobDetails):
+    """A full row: the AI's fields (inherited from JobDetails) plus the ones below,
+    which are filled by the program or by me, never by the AI."""
+
     link: str | None = None  # the URL I paste, if any
     # default_factory calls date.today() each time a Job is made, so the date is
     # always today, not the day the program started

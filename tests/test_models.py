@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 from pydantic import ValidationError
 
-from core.models import Job
+from core.models import Job, JobDetails
 
 
 def valid_fields():
@@ -46,6 +46,14 @@ def test_bad_work_mode_is_rejected():
     # pytest.raises passes only if the code inside raises this error
     with pytest.raises(ValidationError):
         Job(**fields)
+
+
+def test_job_details_has_only_the_ai_fields():
+    # model_fields lists a model's field names; the AI must never see these three
+    ai_fields = JobDetails.model_fields
+    assert "status" not in ai_fields
+    assert "date_added" not in ai_fields
+    assert "link" not in ai_fields
 
 
 def test_missing_company_is_rejected():
