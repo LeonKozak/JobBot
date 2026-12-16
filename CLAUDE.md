@@ -40,8 +40,9 @@ Block 1: Extract.
 Add one line per new file here as it's created.
 - `requirements.txt`: the libraries, with pinned versions.
 - `core/config.py`: settings (Ollama address, model name, timeout).
-- `core/llm.py`: `ask(question)` sends one question to Ollama and returns the answer.
-- `tests/test_llm.py`: tests `ask()` with a fake AI.
+- `core/llm.py`: `ask(question)` sends one question to Ollama and returns the answer;
+  `ask_json(prompt, model)` asks for JSON and checks it with a pydantic model (retries ≤2).
+- `tests/test_llm.py`: tests `ask()` and `ask_json()` with a fake AI.
 - `core/models.py`: the `Job` model (fields, allowed values, defaults).
 - `tests/test_models.py`: tests that `Job` accepts good data and rejects bad data.
 
