@@ -11,8 +11,10 @@ class JobDetails(BaseModel):
 
     company: str
     role: str
-    location: str = "unknown"  # as written in the ad
-    country: str = "unknown"
+    # No defaults: the model must always fill these (it can still write "unknown").
+    # With a default, the schema made them optional and the model skipped them.
+    location: str
+    country: str
     # Literal means only these exact words are allowed; anything else is rejected
     work_mode: Literal["on-site", "hybrid", "remote", "unknown"]
     seniority: Literal["intern", "junior", "mid", "senior", "unknown"]

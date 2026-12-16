@@ -28,15 +28,20 @@ def test_valid_job_gets_defaults():
     assert job.link is None
 
 
-def test_location_and_country_default_to_unknown():
+@pytest.mark.parametrize("field", ["location", "country"])
+def test_location_and_country_are_required(field):
     fields = valid_fields()
-    del fields["location"]
-    del fields["country"]
+    del fields[field]
 
-    job = Job(**fields)
+    with pytest.raises(ValidationError):
+        Job(**fields)
 
-    assert job.location == "unknown"
-    assert job.country == "unknown"
+
+def test_location_and_country_are_required_in_the_schema():
+    # The schema is what Ollama sees; "required" makes the model always fill them
+    required = JobDetails.model_json_schema()["required"]
+    assert "location" in required
+    assert "country" in required
 
 
 def test_bad_work_mode_is_rejected():

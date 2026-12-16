@@ -46,6 +46,18 @@ def test_add_saves_the_job_with_my_link(tmp_path, monkeypatch):
     assert job.link == "https://example.com/job"
 
 
+def test_add_prints_how_long_extraction_took(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "extract_job", fake_job)
+    # Fake stopwatch: first reading 100.0, second 112.34, so 12.34 s "passed"
+    readings = iter([100.0, 112.34])
+    monkeypatch.setattr(cli.time, "perf_counter", lambda: next(readings))
+    type_answers(monkeypatch, AD_LINES + ["", "n"])
+
+    cli.add(tmp_path / "jobs.xlsx")
+
+    assert "Read the ad in 12.3 s" in capsys.readouterr().out
+
+
 def test_add_with_no_link_and_no_saves_nothing(tmp_path, monkeypatch):
     path = tmp_path / "jobs.xlsx"
     monkeypatch.setattr(cli, "extract_job", fake_job)

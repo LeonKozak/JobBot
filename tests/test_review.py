@@ -92,3 +92,49 @@ def test_locked_file_can_be_cancelled(tmp_path, monkeypatch):
 
     assert review.review_and_save(JOB, path) is False
     assert not path.exists()
+
+
+def test_edit_then_save_keeps_the_new_value(tmp_path, monkeypatch):
+    path = tmp_path / "jobs.xlsx"
+    # e = edit, which field, new value, then y = save
+    type_answers(monkeypatch, ["e", "company", "Acme Corp", "y"])
+
+    assert review.review_and_save(JOB, path) is True
+    [saved] = storage.list_jobs(path)
+    assert saved.company == "Acme Corp"
+    assert saved.role == JOB.role  # other fields stay the same
+
+
+def test_edit_skills_splits_on_commas(monkeypatch):
+    type_answers(monkeypatch, ["skills", "Python, Excel ,  Power BI"])
+
+    assert review.edit_field(JOB).skills == ["Python", "Excel", "Power BI"]
+
+
+def test_edit_link_to_empty_removes_it(monkeypatch):
+    job = JOB.model_copy(update={"link": "https://example.com"})  # a copy with a link
+    type_answers(monkeypatch, ["link", ""])
+
+    assert review.edit_field(job).link is None
+
+
+def test_edit_with_a_bad_value_changes_nothing(monkeypatch, capsys):
+    type_answers(monkeypatch, ["work_mode", "office"])
+
+    assert review.edit_field(JOB) == JOB
+    assert "Not a valid work_mode" in capsys.readouterr().out
+
+
+def test_edit_unknown_field_changes_nothing(monkeypatch, capsys):
+    type_answers(monkeypatch, ["salary", "100k"])
+
+    assert review.edit_field(JOB) == JOB
+    assert 'no field called "salary"' in capsys.readouterr().out
+
+
+def test_edit_then_cancel_saves_nothing(tmp_path, monkeypatch):
+    path = tmp_path / "jobs.xlsx"
+    type_answers(monkeypatch, ["e", "company", "Acme Corp", "n"])
+
+    assert review.review_and_save(JOB, path) is False
+    assert not path.exists()

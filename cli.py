@@ -1,6 +1,7 @@
 """JobBot's commands. Run from the project root, e.g.: python -m cli add"""
 
 import argparse
+import time
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -33,6 +34,8 @@ def add(path: Path = config.JOBS_FILE) -> None:
     link = input("Link to the ad (press Enter to skip): ").strip() or None
 
     print("Reading the ad with the local model (this can take up to a minute)...")
+    # perf_counter() is a stopwatch: the difference between two readings is seconds passed
+    start = time.perf_counter()
     try:
         job = extract_job(ad_text)
     except ConnectionError:
@@ -42,6 +45,8 @@ def add(path: Path = config.JOBS_FILE) -> None:
         print("The model's answer was invalid 3 times. Nothing was saved. Try again.")
         return
 
+    # :.1f shows the number with one decimal, e.g. 12.3
+    print(f"Read the ad in {time.perf_counter() - start:.1f} s")
     job.link = link  # the link comes from me, never from the AI
     print()
     review_and_save(job, path)
