@@ -14,7 +14,7 @@ Roadmap (update after each step):
 2. ✅ `core/models.py`: the `Job` model
 3a. ✅ `core/llm.py`: general `ask_json(prompt, model)` with pydantic check and up to 2 retries
 3b. ✅ `blocks/extract/`: the job-ad prompt (ad = untrusted data) + `extract_job(text)`
-4. `core/storage.py`: `add_job()` / `list_jobs()` on Excel; tests use `sample_data/`
+4. ✅ `core/storage.py`: `add_job()` / `list_jobs()` on Excel; tests use a temporary file
 5. `blocks/extract/`: show the fields, ask "y/n", save only on "y"
 6. `cli.py`: `python -m cli add` (paste ad + optional link)
 7. Try it by hand on one real ad; note timing in "Facts learned"
@@ -58,6 +58,9 @@ Add one line per new file here as it's created.
   date_added, status).
 - `blocks/extract/extract.py`: the job-ad prompt (`build_prompt`) and `extract_job(text)`.
 - `tests/test_extract.py`: tests the prompt and `extract_job()` with a fake AI.
+- `core/storage.py`: `add_job()` and `list_jobs()` on `data/jobs.xlsx`; raises
+  `FileLockedError` ("Close jobs.xlsx in Excel and try again") if Excel has it open.
+- `tests/test_storage.py`: tests storage on a temporary Excel file.
 - `tests/test_models.py`: tests that `Job` accepts good data and rejects bad data.
 
 ## The Job model (table columns)
@@ -72,7 +75,7 @@ Add one line per new file here as it's created.
 | skills | list of text | stored as "Python, SQL" in Excel |
 | link | text, optional | the URL I paste, if any |
 | date_added | date | today, set by the program, not the AI |
-| status | applied / assessment / interview / offer / rejected / withdrawn | default "applied", set by me, not the AI |
+| status | applied / interview / rejected | default "applied", set by me, not the AI |
 
 The AI only fills company, role, location, country, work_mode, seniority and skills.
 

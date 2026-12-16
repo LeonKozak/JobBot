@@ -1,0 +1,82 @@
+from datetime import date
+
+import pytest
+from openpyxl import Workbook, load_workbook
+
+from core import storage
+from core.models import Job
+
+
+def make_job(**changes):
+    """A made-up job; pass changes to override any field."""
+    fields = {
+        "company": "Acme",
+        "role": "Data Analyst",
+        "location": "Berlin",
+        "country": "Germany",
+        "work_mode": "hybrid",
+        "seniority": "junior",
+        "skills": ["Python", "SQL"],
+        "link": "https://example.com/jobs/1",
+        "date_added": date(2026, 12, 16),
+    }
+    fields.update(changes)
+    return Job(**fields)
+
+
+# tmp_path is a pytest fixture: a new empty folder for each test, deleted afterwards.
+# So no test ever touches data/jobs.xlsx.
+
+
+def test_list_jobs_with_no_file_is_empty(tmp_path):
+    assert storage.list_jobs(tmp_path / "jobs.xlsx") == []
+
+
+def test_add_then_list_gives_the_same_jobs(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    first = make_job()
+    second = make_job(company="Globex", link=None, skills=[], status="interview")
+
+    storage.add_job(first, path)
+    storage.add_job(second, path)
+
+    assert storage.list_jobs(path) == [first, second]
+
+
+def test_new_file_has_a_header_and_skills_as_text(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+
+    sheet = load_workbook(path).active
+    assert [cell.value for cell in sheet[1]] == storage.COLUMNS
+    skills_column = storage.COLUMNS.index("skills") + 1
+    assert sheet.cell(2, skills_column).value == "Python, SQL"
+
+
+def test_date_is_a_real_excel_date(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+
+    cell = load_workbook(path).active.cell(2, storage.DATE_COLUMN)
+    assert cell.is_date  # Excel sees a date, not text
+    assert cell.number_format == "yyyy-mm-dd"
+
+
+def test_link_is_clickable(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+
+    cell = load_workbook(path).active.cell(2, storage.LINK_COLUMN)
+    assert cell.hyperlink.target == "https://example.com/jobs/1"
+
+
+def test_locked_file_gives_a_clear_message(tmp_path, monkeypatch):
+    path = tmp_path / "jobs.xlsx"
+
+    def locked_save(self, filename):
+        raise PermissionError("file is locked")  # what Windows does when Excel has it open
+
+    monkeypatch.setattr(Workbook, "save", locked_save)
+
+    with pytest.raises(storage.FileLockedError, match="Close jobs.xlsx in Excel"):
+        storage.add_job(make_job(), path)

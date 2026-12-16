@@ -27,6 +27,4 @@ class Job(JobDetails):
     # default_factory calls date.today() each time a Job is made, so the date is
     # always today, not the day the program started
     date_added: date = Field(default_factory=date.today)
-    status: Literal[
-        "applied", "assessment", "interview", "offer", "rejected", "withdrawn"
-    ] = "applied"
+    status: Literal["applied", "interview", "rejected"] = "applied"

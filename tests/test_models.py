@@ -56,6 +56,12 @@ def test_job_details_has_only_the_ai_fields():
     assert "link" not in ai_fields
 
 
+def test_removed_status_is_rejected():
+    # Only applied / interview / rejected are allowed now
+    with pytest.raises(ValidationError):
+        Job(**valid_fields(), status="offer")
+
+
 def test_missing_company_is_rejected():
     fields = valid_fields()
     del fields["company"]
