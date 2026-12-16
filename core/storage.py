@@ -5,14 +5,30 @@ from pathlib import Path
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.formatting.rule import FormulaRule
-from openpyxl.styles import PatternFill
+from openpyxl.styles import Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from core import config
 from core.models import Job
 
-# The column headers, in the same order as the Job fields (company, role, ...)
+# The Job fields, in table order (company, role, ...). Rows are read and written by
+# this order, so the header text below can be anything readable.
 COLUMNS = list(Job.model_fields)
+# The header text shown in Excel for each field
+HEADERS = {
+    "company": "Company",
+    "role": "Role",
+    "location": "Location",
+    "country": "Country",
+    "work_mode": "Work mode",
+    "seniority": "Seniority",
+    "skills": "Skills",
+    "link": "Link",
+    "date_added": "Date added",
+    "status": "Status",
+}
+MAX_WIDTH = 50  # a very long link or skills list shouldn't make a column huge
+LAST_COLUMN = get_column_letter(len(COLUMNS))  # "J"
 LINK_COLUMN = COLUMNS.index("link") + 1  # Excel counts columns from 1, Python from 0
 DATE_COLUMN = COLUMNS.index("date_added") + 1
 STATUS_COLUMN = COLUMNS.index("status") + 1
@@ -25,7 +41,7 @@ STATUS_COLOURS = {
 }
 # The rows the colours apply to: every column, from row 2 (below the header) to
 # Excel's last row, so rows added later (by the program or by hand) are covered too.
-COLOUR_RANGE = f"A2:{get_column_letter(len(COLUMNS))}1048576"
+COLOUR_RANGE = f"A2:{LAST_COLUMN}1048576"
 
 
 class FileLockedError(Exception):
@@ -47,7 +63,7 @@ def add_jobs(jobs: list[Job], path: Path = config.JOBS_FILE) -> None:
         workbook = _open(path)
     else:
         workbook = Workbook()
-        workbook.active.append(COLUMNS)  # header row
+        workbook.active.append([HEADERS[column] for column in COLUMNS])  # header row
     sheet = workbook.active
 
     for job in jobs:
@@ -63,7 +79,9 @@ def add_jobs(jobs: list[Job], path: Path = config.JOBS_FILE) -> None:
             link_cell.hyperlink = job.link  # makes the cell clickable
             link_cell.style = "Hyperlink"  # Excel's blue, underlined link style
 
-    _add_status_colours(sheet)  # also adds them to an older file that lacks them
+    # Both run on every save, so an older file gets the newest look too
+    _format_sheet(sheet)
+    _add_status_colours(sheet)
     path.parent.mkdir(parents=True, exist_ok=True)  # make the folder if it's missing
     _save(workbook, path)
 
@@ -77,7 +95,9 @@ def list_jobs(path: Path = config.JOBS_FILE) -> list[Job]:
     jobs = []
     # min_row=2 skips the header row; values_only=True gives plain values, not cells
     for row in sheet.iter_rows(min_row=2, values_only=True):
-        values = dict(zip(COLUMNS, row))  # pairs each header with its value
+        # Pairs each field with its value by position (1st column = company, ...),
+        # so the header text in Excel doesn't matter here
+        values = dict(zip(COLUMNS, row))
         skills = values["skills"] or ""  # an empty cell is read back as None
         values["skills"] = [s.strip() for s in skills.split(",") if s.strip()]
         if isinstance(values["date_added"], datetime):
@@ -85,6 +105,39 @@ def list_jobs(path: Path = config.JOBS_FILE) -> list[Job]:
             values["date_added"] = values["date_added"].date()
         jobs.append(Job(**values))
     return jobs
+
+
+def _format_sheet(sheet) -> None:
+    """Make the table easy to read: readable bold header, column widths that fit,
+    a frozen header row and filters.
+
+    Runs on every save, so an older file (e.g. with "date_added" as a header) is
+    updated too, and the widths and filters grow with the rows.
+    """
+    for number, column in enumerate(COLUMNS, start=1):
+        header = sheet.cell(1, number)
+        header.value = HEADERS[column]
+        header.font = Font(bold=True)
+
+        # Width = the longest text in the column (header included), plus a little room.
+        # sheet.iter_rows(min_col=..., max_col=...) gives just this one column; each
+        # row comes as a tuple of 1 cell, and (cell,) takes that cell out of it.
+        longest = 0
+        for (cell,) in sheet.iter_rows(min_col=number, max_col=number):
+            if cell.value is None:
+                continue
+            # A date shows as "2026-12-16" (10 characters) in Excel, whatever
+            # Python's own text for it would be
+            length = 10 if cell.is_date else len(str(cell.value))
+            longest = max(longest, length)
+        sheet.column_dimensions[get_column_letter(number)].width = min(
+            longest + 2, MAX_WIDTH
+        )
+
+    # "A2" freezes everything above row 2, so the header stays visible when I scroll
+    sheet.freeze_panes = "A2"
+    # The filter arrows in the header, covering every row there is now
+    sheet.auto_filter.ref = f"A1:{LAST_COLUMN}{sheet.max_row}"
 
 
 def _status_formula(status: str) -> str:

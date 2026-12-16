@@ -82,7 +82,10 @@ def test_new_file_has_a_header_and_skills_as_text(tmp_path):
     storage.add_job(make_job(), path)
 
     sheet = load_workbook(path).active
-    assert [cell.value for cell in sheet[1]] == storage.COLUMNS
+    assert [cell.value for cell in sheet[1]] == [
+        "Company", "Role", "Location", "Country", "Work mode",
+        "Seniority", "Skills", "Link", "Date added", "Status",
+    ]
     skills_column = storage.COLUMNS.index("skills") + 1
     assert sheet.cell(2, skills_column).value == "Python, SQL"
 
@@ -164,3 +167,51 @@ def test_colours_are_not_added_twice(tmp_path):
     sheet = load_workbook(path).active
     rule_count = sum(len(formatting.rules) for formatting in sheet.conditional_formatting)
     assert rule_count == 3
+
+
+def test_headers_cover_every_field_in_order():
+    assert list(storage.HEADERS) == storage.COLUMNS
+
+
+def test_header_is_bold_frozen_and_filtered(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_jobs([make_job(), make_job(company="Globex")], path)
+
+    sheet = load_workbook(path).active
+    assert all(cell.font.bold for cell in sheet[1])
+    assert sheet.freeze_panes == "A2"
+    assert sheet.auto_filter.ref == "A1:J3"  # header + 2 jobs
+
+
+def test_filter_grows_with_new_rows(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+    storage.add_job(make_job(), path)
+
+    assert load_workbook(path).active.auto_filter.ref == "A1:J3"
+
+
+def test_columns_are_wide_enough(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    long_link = "https://example.com/" + "x" * 200
+    storage.add_job(make_job(company="A Very Long Company Name GmbH", link=long_link), path)
+
+    widths = load_workbook(path).active.column_dimensions
+    assert widths["A"].width >= len("A Very Long Company Name GmbH")
+    assert widths["I"].width >= len("2026-12-16")  # the date, so no more ########
+    assert widths["I"].width >= len("Date added")  # and its header
+    assert widths["H"].width == storage.MAX_WIDTH  # a long link is capped
+
+
+def test_old_file_gets_new_header_and_widths_and_still_reads(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    old = Workbook()  # a file made before this change: field names as headers
+    old.active.append(storage.COLUMNS)
+    old.save(path)
+    storage.add_job(make_job(company="First"), path)
+
+    sheet = load_workbook(path).active
+    assert sheet["A1"].value == "Company"
+    assert sheet["I1"].value == "Date added"
+    assert sheet.column_dimensions["I"].width >= 10
+    assert [job.company for job in storage.list_jobs(path)] == ["First"]

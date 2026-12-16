@@ -65,6 +65,8 @@ Add one line per new file here as it's created.
   `FileLockedError` ("Close jobs.xlsx in Excel and try again") if Excel has it open.
   Colours each row by status with Excel conditional formatting (applied = light yellow,
   interview = light green, rejected = light grey); added on save if the file lacks it.
+  Every save also sets the readable bold header (Company, Role, ...), column widths,
+  a frozen header row and filters. `list_jobs()` reads columns by position, not header.
 - `tests/test_storage.py`: tests storage on a temporary Excel file.
 - `blocks/extract/review.py`: `format_job()` shows the fields; `review_and_save()` saves
   only on "y"/"yes", "e" edits a field (`edit_field()`), and it retries if Excel has the file open.
