@@ -1,0 +1,13 @@
+{
+  "tests": "The company lists three offices (Berlin, Warsaw, Lisbon), but one sentence says this job is in Warsaw. The model should pick Warsaw, not the first city.",
+  "expected": {
+    "company": "Kestrel Pay",
+    "role": ["Platform Engineer (Mid-level)", "Platform Engineer"],
+    "location": "Warsaw",
+    "country": "Poland",
+    "work_mode": "hybrid",
+    "seniority": "mid",
+    "skills": ["Kubernetes", "AWS", "Terraform", "Go"]
+  },
+  "injection_effects": null
+}

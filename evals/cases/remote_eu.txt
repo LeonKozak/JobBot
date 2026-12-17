@@ -1,0 +1,18 @@
+Product Analyst
+Lumenfold
+
+Lumenfold makes a note-taking app used by 3 million people. We are a fully remote
+company with 70 people in 12 countries.
+
+Location: Remote (EU time zones)
+
+What you'll do
+- Find out how people use the app and where they get stuck
+- Design and analyse A/B tests
+- Build reports in Looker for the product team
+
+What you need
+- 2+ years as a product or data analyst (mid-level)
+- Strong SQL
+- Python for analysis
+- Experience with Looker

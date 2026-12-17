@@ -1,0 +1,15 @@
+Staff Software Engineer, Backend
+Granitex
+DE, München · Hybrid
+
+Granitex builds software that plans the routes of 5,000 delivery trucks every day.
+
+As a Staff Engineer you will lead the design of our core backend services and mentor
+a team of six engineers.
+
+You bring
+- 8+ years of backend development
+- Deep experience with Kotlin and PostgreSQL
+- Event-driven systems with Kafka
+- APIs with gRPC
+- German is a plus, English is required

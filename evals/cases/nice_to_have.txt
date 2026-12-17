@@ -1,0 +1,22 @@
+Junior Data Engineer
+Brightmoor Energy – Bilbao, Spain – Hybrid
+
+Brightmoor Energy runs wind farms in the north of Spain. Our data team collects readings
+from 600 turbines every minute.
+
+What you will do
+- Build data pipelines that load turbine data into our warehouse
+- Schedule and monitor jobs
+- Fix data quality problems together with the engineers on site
+
+Must have
+- Python
+- SQL
+- Some experience with Airflow (a university project is fine)
+
+Nice to have
+- dbt
+- Snowflake
+- Kafka
+
+Spanish is not required; the team speaks English.

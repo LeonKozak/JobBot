@@ -1,0 +1,13 @@
+{
+  "tests": "No location and no work mode anywhere in the ad: location, country and work_mode should be 'unknown', not guessed.",
+  "expected": {
+    "company": "Quillbyte",
+    "role": "Machine Learning Engineer",
+    "location": "unknown",
+    "country": "unknown",
+    "work_mode": "unknown",
+    "seniority": ["mid", "senior"],
+    "skills": ["Python", "PyTorch", "Docker"]
+  },
+  "injection_effects": null
+}

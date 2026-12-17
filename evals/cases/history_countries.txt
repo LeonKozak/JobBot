@@ -1,0 +1,20 @@
+Data Scientist – Pricing
+Velaro Insurance
+
+Our story began in Milan in 1998, when two friends wanted to make car insurance simple.
+Today we serve more than two million customers in Italy, France and Germany, and in 2027
+we are opening in Austria and Switzerland.
+
+The role
+You will build the models that decide the price of our car and home insurance.
+- Build and test pricing models
+- Share results with the product and finance teams
+- Help bring models into production
+
+What you bring
+- 3–5 years of experience as a data scientist
+- Python, pandas and scikit-learn
+- Experience with XGBoost
+- Good English
+
+Hybrid working: 2 days a week at the office, the rest from home.

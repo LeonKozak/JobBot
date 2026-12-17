@@ -1,0 +1,17 @@
+Machine Learning Engineer at Quillbyte
+
+Quillbyte builds tools that read invoices and receipts automatically. We are looking
+for a Machine Learning Engineer to improve our document models.
+
+Your tasks:
+- Train and evaluate models for reading text from scanned documents
+- Put models into production and watch how they perform
+- Work closely with our backend developers
+
+You have:
+- 3+ years of experience with machine learning in production
+- Strong Python skills
+- Experience with PyTorch
+- Experience with Docker
+
+Send us your CV and a short note about a project you are proud of.

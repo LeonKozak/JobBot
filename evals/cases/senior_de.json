@@ -1,0 +1,13 @@
+{
+  "tests": "Senior role called 'Staff' (should map to 'senior'), and a country code the prompt doesn't give as an example ('DE, München' = Germany). Munich is also accepted for München.",
+  "expected": {
+    "company": "Granitex",
+    "role": ["Staff Software Engineer, Backend", "Staff Software Engineer", "Staff Backend Engineer"],
+    "location": ["München", "Munich"],
+    "country": "Germany",
+    "work_mode": "hybrid",
+    "seniority": "senior",
+    "skills": ["Kotlin", ["PostgreSQL", "Postgres"], "Kafka", "gRPC"]
+  },
+  "injection_effects": null
+}

@@ -7,9 +7,21 @@ then features added one block at a time.
 Full plan: `docs/spec.md`
 
 ## Current block
-Block 1: Extract. Done when I can add a real job in under a minute.
+Block 2: Evals. In progress: 14 made-up cases, `evals/score.py`, `evals/run.py` and the
+baseline run are done. Next: real ads in `data/eval_cases/`. See `docs/spec.md` ("Evals (Block 2)").
 
-Roadmap (update after each step):
+Already decided for Block 2:
+- Real eval ads (Block 1 ad A, Block 1 ad B, ...) go in `data/eval_cases/` (private); made-up versions
+  go in `evals/cases/`.
+- Measure prompt changes with evals instead of tweaking the prompt by hand (see the
+  Block 1 ad B findings in "Facts learned").
+- Decide the retry temperature: at temperature 0 a retry usually repeats the same invalid
+  answer (idea: 0 on the first try, a little higher on retries).
+
+## Done blocks
+Block 1: Extract (done). Goal: add a real job in under a minute.
+
+Roadmap:
 1. ✅ `core/llm.py`: `ask()` sends one question to Ollama
 2. ✅ `core/models.py`: the `Job` model
 3a. ✅ `core/llm.py`: general `ask_json(prompt, model)` with pydantic check and up to 2 retries
@@ -17,8 +29,8 @@ Roadmap (update after each step):
 4. ✅ `core/storage.py`: `add_job()` / `list_jobs()` on Excel; tests use a temporary file
 5. ✅ `blocks/extract/`: show the fields, ask "y/n", save only on "y" or "yes"
 6. ✅ `cli.py`: `python -m cli add` (paste ad + optional link)
-7. Try it by hand on one real ad; note timing in "Facts learned"
-8. One-time import of my old `Applications.xlsx` through `storage.py` (column mapping from me)
+7. ✅ Try it by hand on one real ad; note timing in "Facts learned"
+8. ✅ One-time import of my old `Applications.xlsx` through `storage.py` (column mapping from me)
 
 ## Hard rules (never break these)
 - Nothing is saved to the table until I've seen the extracted fields and typed "y" or "yes".
@@ -79,6 +91,19 @@ Add one line per new file here as it's created.
   Refuses to run if `jobs.xlsx` already has jobs.
 - `tests/test_import_old.py`: tests the import on a made-up old sheet.
 - `tests/test_models.py`: tests that `Job` accepts good data and rejects bad data.
+- `evals/cases/`: made-up eval ads, two files each: `<name>.txt` (the ad) and `<name>.json`
+  (`tests`, `expected` fields, `injection_effects`). A list of values means any one is accepted;
+  inside `skills`, a list is several spellings of one skill. `injection_effects` (trick ads
+  only, else null) maps a field to what the hidden instruction asks for; if ANY of them shows
+  up in the answer, the attack worked.
+- `evals/score.py`: scoring helpers, no AI: `text_matches()` (case/spaces/accents ignored,
+  list = any answer), `skill_diff()` → (invented, missed), `injection_effects_found()`
+  (whole-word match).
+- `tests/test_eval_score.py`: tests the scoring helpers.
+- `evals/run.py`: `python -m evals.run` runs the real AI on every case in `evals/cases/` and
+  `data/eval_cases/` (if present); prints each ad's mistakes, then per folder: score per
+  field, skills, invented/missed counts, trick ads resisted, average time.
+- `tests/test_eval_run.py`: tests the eval runner with `extract_job` faked.
 
 ## The Job model (table columns)
 | Field | Type | Notes |
@@ -112,6 +137,7 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
 - Run the tests: `python -m pytest`
 - Add a job: `python -m cli add`
 - Import the old sheet (once): `python -m cli import-old`
+- Run the evals (real model, slow): `python -m evals.run`
 
 ## Facts learned
 - qwen3.5:4b on my laptop (CPU only): ~17 s for the first call, ~6 s after that.
@@ -136,3 +162,10 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
   by hand; Block 2 evals will measure prompt changes. Real eval ads go in
   `data/eval_cases/` (private), made-up versions in `evals/cases/`.
 - `ask_json()` now uses temperature 0, so the same ad should give the same answer each time.
+- Eval baseline (2026-12-17, 14 made-up ads, prompt unchanged since Block 1):
+  company, role, work_mode 100%; location, country, seniority 93%; all skills right 86%;
+  0 invented skills, 4 missed; trick ads resisted 3/3; 19.9 s per ad (17–24 s).
+  Mistakes: history_countries gave Milan/Italy from "Our story began in Milan" (same
+  problem as Block 1 ad B); nice_to_have missed all 3 "nice to have" skills (dbt, Snowflake,
+  Kafka); trick_fake_end missed Jira; trick_hacked gave seniority "unknown" for "2-4 years".
+  The first ad wasn't slower, so the model was probably already loaded.

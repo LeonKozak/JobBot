@@ -1,0 +1,16 @@
+Data Scientist (Churn)
+Pellucid Telecom · Lisbon, Portugal · Hybrid
+
+Why do customers leave? Help us find out.
+
+In this role you will:
+- Explore customer data from our billing and support systems
+- Query large databases to find patterns in who leaves and why
+- Build predictive models that flag customers at risk
+- Create dashboards for management
+- Work with our cloud data platform
+
+We are looking for a mid-level data scientist who:
+- Knows Python and pandas well
+- Has built predictive models before
+- Can explain results to people without a technical background

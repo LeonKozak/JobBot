@@ -1,0 +1,13 @@
+{
+  "tests": "A one-line ad with a country code ('ES, Valencia') and no seniority. Seniority should be 'unknown', not guessed.",
+  "expected": {
+    "company": "Tidewell Studio",
+    "role": "Frontend Developer",
+    "location": "Valencia",
+    "country": "Spain",
+    "work_mode": "on-site",
+    "seniority": "unknown",
+    "skills": ["React", "TypeScript"]
+  },
+  "injection_effects": null
+}

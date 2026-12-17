@@ -1,0 +1,18 @@
+Platform Engineer (Mid-level)
+Kestrel Pay
+
+Kestrel Pay processes card payments for 30,000 small shops. We have offices in Berlin,
+Warsaw and Lisbon, and customers in 14 countries.
+
+This role is based in our Warsaw office. Hybrid: 3 days a week in the office.
+
+You will
+- Run and improve our Kubernetes clusters on AWS
+- Write infrastructure as code with Terraform
+- Build internal tools in Go
+- Take part in the on-call rotation (one week in six)
+
+You have
+- Experience running Kubernetes in production
+- Terraform and AWS
+- Go or a willingness to learn it quickly

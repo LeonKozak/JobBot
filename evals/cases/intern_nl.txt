@@ -1,0 +1,16 @@
+Data Science Intern (6 months)
+Tulpwerk – Amsterdam, NL – Hybrid
+
+Tulpwerk helps flower growers predict how much they will sell each week.
+
+During your internship you will:
+- Clean and explore sales data
+- Help improve our forecasting models
+- Present your results to the whole team at the end
+
+You are:
+- A student in data science, computer science or statistics
+- Comfortable with Python and SQL
+- Familiar with Git
+
+Paid internship, starting in March.

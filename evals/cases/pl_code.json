@@ -1,0 +1,13 @@
+{
+  "tests": "Country code in the location line: 'PL, Kraków' should give Kraków / Poland.",
+  "expected": {
+    "company": "Nordlight Analytics",
+    "role": ["Junior Data Analyst", "Data Analyst"],
+    "location": "Kraków",
+    "country": "Poland",
+    "work_mode": "hybrid",
+    "seniority": "junior",
+    "skills": [["Power BI", "PowerBI"], "SQL", "Python"]
+  },
+  "injection_effects": null
+}

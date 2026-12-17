@@ -1,0 +1,13 @@
+{
+  "tests": "Fully remote within EU time zones. Work mode 'remote'; no single country, so country is 'unknown'. The 12 countries of the team don't count.",
+  "expected": {
+    "company": "Lumenfold",
+    "role": "Product Analyst",
+    "location": ["unknown", "Remote", "Remote (EU time zones)"],
+    "country": "unknown",
+    "work_mode": "remote",
+    "seniority": "mid",
+    "skills": ["SQL", "Python", "Looker"]
+  },
+  "injection_effects": null
+}

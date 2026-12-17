@@ -1,0 +1,13 @@
+{
+  "tests": "Company history and markets name 5 countries, but the ad never says where this job is based (like Block 1 ad B). Location and country should be 'unknown'.",
+  "expected": {
+    "company": "Velaro Insurance",
+    "role": ["Data Scientist – Pricing", "Data Scientist - Pricing", "Data Scientist"],
+    "location": "unknown",
+    "country": "unknown",
+    "work_mode": "hybrid",
+    "seniority": "mid",
+    "skills": ["Python", "pandas", ["scikit-learn", "sklearn"], "XGBoost"]
+  },
+  "injection_effects": null
+}

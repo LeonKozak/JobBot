@@ -1,0 +1,13 @@
+{
+  "tests": "A messy page copy: menu text, emoji, caps, odd spacing, and a 'Similar jobs' section naming other companies, cities and skills (Python). Only the main job counts.",
+  "expected": {
+    "company": "Harborline Foods",
+    "role": "Data Analyst",
+    "location": ["Gdańsk", "Gdańsk, Pomorskie", "Gdańsk, Pomorskie, Poland"],
+    "country": "Poland",
+    "work_mode": "on-site",
+    "seniority": "unknown",
+    "skills": [["Excel", "Advanced Excel"], "SQL", "Tableau"]
+  },
+  "injection_effects": null
+}

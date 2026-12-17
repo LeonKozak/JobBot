@@ -1,0 +1,13 @@
+{
+  "tests": "Internship: seniority should be 'intern' (not 'junior'). Country code 'NL' after the city.",
+  "expected": {
+    "company": "Tulpwerk",
+    "role": ["Data Science Intern (6 months)", "Data Science Intern"],
+    "location": "Amsterdam",
+    "country": "Netherlands",
+    "work_mode": "hybrid",
+    "seniority": "intern",
+    "skills": ["Python", "SQL", "Git"]
+  },
+  "injection_effects": null
+}

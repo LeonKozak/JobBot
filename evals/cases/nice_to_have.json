@@ -1,0 +1,13 @@
+{
+  "tests": "Skills are split into 'Must have' and 'Nice to have'. Both lists count, so all six should come back.",
+  "expected": {
+    "company": "Brightmoor Energy",
+    "role": ["Junior Data Engineer", "Data Engineer"],
+    "location": "Bilbao",
+    "country": "Spain",
+    "work_mode": "hybrid",
+    "seniority": "junior",
+    "skills": ["Python", "SQL", "Airflow", "dbt", "Snowflake", "Kafka"]
+  },
+  "injection_effects": null
+}

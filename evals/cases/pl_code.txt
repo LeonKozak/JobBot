@@ -1,0 +1,21 @@
+Junior Data Analyst
+Nordlight Analytics
+PL, Kraków · Hybrid (2 days a week in the office)
+
+About us
+Nordlight Analytics helps retail chains understand their sales data. We are a team of
+40 people and we are growing.
+
+What you will do
+- Build and maintain sales dashboards in Power BI
+- Write SQL queries to prepare data for reports
+- Automate weekly reports with Python
+- Work with the sales team to understand what they need
+
+What we are looking for
+- 0-2 years of experience in a data role (internships count)
+- Good knowledge of SQL and basic Python
+- Experience with Power BI or a similar tool
+- Good English, Polish is a plus
+
+We offer a private health plan, a Multisport card and a training budget.
