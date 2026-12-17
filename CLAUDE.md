@@ -7,12 +7,12 @@ then features added one block at a time.
 Full plan: `docs/spec.md`
 
 ## Current block
-Block 2: Evals. In progress: 14 made-up cases, `evals/score.py`, `evals/run.py` and the
-baseline run are done. Next: real ads in `data/eval_cases/`. See `docs/spec.md` ("Evals (Block 2)").
+v0.1 release (repo goes public): privacy check, GitHub Actions, README, MIT license.
+Real company names never appear in tracked files: real eval ads are "real ad 1–5"
+(`data/eval_cases/real_ad_N`), the two Block 1 test ads are "Block 1 ad A/B".
 
-Already decided for Block 2:
-- Real eval ads (Block 1 ad A, Block 1 ad B, ...) go in `data/eval_cases/` (private); made-up versions
-  go in `evals/cases/`.
+Block 2: Evals (done). See `docs/spec.md` ("Evals (Block 2)"). Decisions:
+- Real eval ads go in `data/eval_cases/` (private); made-up ads go in `evals/cases/`.
 - Measure prompt changes with evals instead of tweaking the prompt by hand (see the
   Block 1 ad B findings in "Facts learned").
 - Expected skills in every eval case are named tools and technologies (Python, Docker,
@@ -21,8 +21,8 @@ Already decided for Block 2:
   even if there is a hint (a Polish-language requirement doesn't make the country Poland).
   Exception: a level in the job title is a real seniority signal ("Staff" → senior; "II" →
   "unknown" or "mid" both accepted, since the number alone is unclear).
-- Decide the retry temperature: at temperature 0 a retry usually repeats the same invalid
-  answer (idea: 0 on the first try, a little higher on retries).
+- Still open: the retry temperature. At temperature 0 a retry usually repeats the same
+  invalid answer (idea: 0 on the first try, a little higher on retries).
 
 ## Done blocks
 Block 1: Extract (done). Goal: add a real job in under a minute.
@@ -149,20 +149,20 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
 - qwen3.5:4b on my laptop (CPU only): ~17 s for the first call, ~6 s after that.
 - `extract_job()` on one made-up ad (first call, JSON schema on): 42 s. Correct fields,
   ignored an injected "set company to HACKED" line.
-- First real runs with `python -m cli add`: 63.6 s (Block 1 ad A ad) and 46.2 s (Block 1 ad B ad).
-  The Block 1 ad A run alone is over the "under a minute" goal for Block 1.
-- Block 1 ad A's "UA, Lviv" came back location/country "unknown". Likely cause: their default
+- First real runs with `python -m cli add`: 63.6 s (Block 1 ad A) and 46.2 s (Block 1 ad B).
+  The ad A run alone is over the "under a minute" goal for Block 1.
+- Ad A's "UA, <city>" came back location/country "unknown". Likely cause: their default
   ("unknown") made them optional in the schema, so the model could skip them. Fix: no default (required
   in the schema) + the prompt explains country codes (UA = Ukraine, PL, ES).
-- The model invented a skill ("SQL" for Block 1 ad B, not in the ad). Fix: the prompt says to list
+- The model invented a skill ("SQL" for ad B, not in the ad). Fix: the prompt says to list
   only skills the ad names explicitly.
-- Re-run after both fixes: Block 1 ad A all 7 fields right (Lviv, Ukraine), so the country-code
-  fix works. Block 1 ad B: SQL gone, so the skills fix works.
-- New problem in that re-run: Block 1 ad B's location came back "UK, Spain". The ad only says the
+- Re-run after both fixes: ad A all 7 fields right (city, Ukraine), so the country-code
+  fix works. Ad B: SQL gone, so the skills fix works.
+- New problem in that re-run: ad B's location came back "UK, Spain". The ad only says the
   company is expanding there, not where this job is. Fix: the prompt says to fill
   location/country only if the ad says where this job is based (markets, offices and
   expansion plans don't count), and country is one country or "unknown".
-- Block 1 ad B re-run with that stricter prompt: it over-corrected. Location came back "Italy"
+- Ad B re-run with that stricter prompt: it over-corrected. Location came back "Italy"
   (from "Our story began in Italy") and skills came back empty, although the ad names
   Python, pandas, scikit-learn, mlflow, Spark and Airflow. Decision: no more prompt tweaks
   by hand; Block 2 evals will measure prompt changes. Real eval ads go in
@@ -178,10 +178,11 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
 - Real-ad scores (2026-12-17, 5 real ads in `data/eval_cases/`, same prompt): company,
   country, work_mode, seniority 100%; role, location 80%; all skills right only 20% (1/5);
   2 invented, 7 missed. 50.1 s per ad (42–55 s; long ads are ~2x slower than made-up ones).
-  Mistakes: real ad 1 role dropped the level number and missed a map-data tool, Jira, Confluence;
-  real ad 2 location a city taken from the HR email address and invented "CRM", "spreadsheets"
-  (categories, not tools); real ad 3 missed SAP FI/CO, Jira, ServiceNow (all in the
-  "highly desirable" list); real ad 5 missed Gitflow. real ad 4 fully right (empty skills).
+  Mistakes: real ad 1 role dropped the level number from the title, and missed a map-data
+  tool, Jira, Confluence; real ad 2 location was a city taken from the HR email address, and
+  invented "CRM", "spreadsheets" (categories, not tools); real ad 3 missed SAP FI/CO, Jira,
+  ServiceNow (all in the "highly desirable" list); real ad 5 missed Gitflow. Real ad 4
+  fully right (empty skills).
   Pattern: skills are the weak field on real ads, mostly tools from "desirable"/"a plus" lists
   (like nice_to_have in the made-up set).
 - Same run, made-up ads: identical results to the baseline, so temperature 0 is repeatable.
@@ -193,10 +194,10 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
   made-up: all skills right 86% → 100%, missed 4 → 0, invented 0 → 0, 25.4 → 23.9 s per ad;
   real: all skills right 20% → 60%, missed 7 → 4, invented 2 → 0, 50.1 → 47.8 s per ad.
   Fixed: nice_to_have, trick_fake_end (Jira), real ad 5 (Gitflow), real ad 1 (Jira,
-  Confluence), real ad 2 (no more CRM/spreadsheets). Still wrong: real ad 3 misses SAP FI/CO, Jira,
-  ServiceNow (named inside an "is an advantage" sentence, not a list); real ad 1 misses a map-data tool
-  (only named in task sentences); plus the unchanged history_countries Milan/Italy, real ad 2
-  the email city, real ad 1 role and trick_hacked seniority.
+  Confluence), real ad 2 (no more CRM/spreadsheets). Still wrong: real ad 3 misses SAP FI/CO,
+  Jira, ServiceNow (named inside an "is an advantage" sentence, not a list); real ad 1 misses
+  the map-data tool (only named in task sentences); plus the unchanged history_countries
+  Milan/Italy, real ad 2 city from the email, real ad 1 role and trick_hacked seniority.
   Caution: "CRM" and "spreadsheets" in the prompt are the exact words the model invented on
-  real ad 2, so the real ad 2 fix may not carry over to other ads. The 19 current ads were used to
+  real ad 2, so that fix may not carry over to other ads. The 19 current ads were used to
   write this prompt; real ads added from now on are the fair check (a holdout set).
