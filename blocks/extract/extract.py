@@ -25,6 +25,9 @@ Fill these fields:
 - work_mode: "on-site", "hybrid", "remote" or "unknown".
 - seniority: "intern", "junior", "mid", "senior" or "unknown".
 - skills: only the technical skills the ad names explicitly, as short names.
+  Include skills from every part of the ad, also from lists called "nice to have",
+  "a plus", "desirable", "advantage" or "bonus".
+  Only named tools and technologies, not categories like "CRM" or "spreadsheets".
   Never add a skill that is not written in the ad, even if it is common for this role.
   If the ad names no skills, use an empty list.
 

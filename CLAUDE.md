@@ -175,3 +175,14 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
   problem as Block 1 ad B); nice_to_have missed all 3 "nice to have" skills (dbt, Snowflake,
   Kafka); trick_fake_end missed Jira; trick_hacked gave seniority "unknown" for "2-4 years".
   The first ad wasn't slower, so the model was probably already loaded.
+- Real-ad scores (2026-12-17, 5 real ads in `data/eval_cases/`, same prompt): company,
+  country, work_mode, seniority 100%; role, location 80%; all skills right only 20% (1/5);
+  2 invented, 7 missed. 50.1 s per ad (42–55 s; long ads are ~2x slower than made-up ones).
+  Mistakes: real ad 1 role dropped the level number and missed a map-data tool, Jira, Confluence;
+  real ad 2 location a city taken from the HR email address and invented "CRM", "spreadsheets"
+  (categories, not tools); real ad 3 missed SAP FI/CO, Jira, ServiceNow (all in the
+  "highly desirable" list); real ad 5 missed Gitflow. real ad 4 fully right (empty skills).
+  Pattern: skills are the weak field on real ads, mostly tools from "desirable"/"a plus" lists
+  (like nice_to_have in the made-up set).
+- Same run, made-up ads: identical results to the baseline, so temperature 0 is repeatable.
+  Slower this time (25.4 s per ad vs 19.9 s).
