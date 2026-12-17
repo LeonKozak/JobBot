@@ -110,6 +110,8 @@ Add one line per new file here as it's created.
   `data/eval_cases/` (if present); prints each ad's mistakes, then per folder: score per
   field, skills, invented/missed counts, trick ads resisted, average time.
 - `tests/test_eval_run.py`: tests the eval runner with `extract_job` faked.
+- `.github/workflows/tests.yml`: GitHub Actions runs `python -m pytest` on every push and
+  pull request (Windows, Python 3.13, no AI needed).
 
 ## The Job model (table columns)
 | Field | Type | Notes |

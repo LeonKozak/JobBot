@@ -1,0 +1,24 @@
+# GitHub Actions: on every push, GitHub starts a fresh Windows machine, installs the
+# libraries and runs the tests. No AI model is needed: the tests fake it (offline).
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  pytest:
+    runs-on: windows-latest
+    steps:
+      # Copy the repo onto the machine
+      - uses: actions/checkout@v4
+
+      # Install Python 3.13, the version the project uses
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip  # reuses downloaded libraries between runs, so it's faster
+
+      - name: Install libraries
+        run: python -m pip install -r requirements.txt
+
+      - name: Run the tests
+        run: python -m pytest
