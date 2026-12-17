@@ -15,6 +15,12 @@ Already decided for Block 2:
   go in `evals/cases/`.
 - Measure prompt changes with evals instead of tweaking the prompt by hand (see the
   Block 1 ad B findings in "Facts learned").
+- Expected skills in every eval case are named tools and technologies (Python, Docker,
+  GitHub Actions), not concepts or practices (LLMs, testing, layered architecture) and not
+  languages (Polish). "Nice to have" skills count. A field the ad doesn't give is "unknown",
+  even if there is a hint (a Polish-language requirement doesn't make the country Poland).
+  Exception: a level in the job title is a real seniority signal ("Staff" → senior; "II" →
+  "unknown" or "mid" both accepted, since the number alone is unclear).
 - Decide the retry temperature: at temperature 0 a retry usually repeats the same invalid
   answer (idea: 0 on the first try, a little higher on retries).
 
