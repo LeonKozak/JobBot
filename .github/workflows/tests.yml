@@ -9,10 +9,10 @@ jobs:
     runs-on: windows-latest
     steps:
       # Copy the repo onto the machine
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # Install Python 3.13, the version the project uses
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip  # reuses downloaded libraries between runs, so it's faster

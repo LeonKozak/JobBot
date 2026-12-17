@@ -29,7 +29,7 @@ checking.
 | Block | What | Shows | Done when |
 | --- | --- | --- | --- |
 | **1. Extract** | Paste a job description, check the fields, save a row | LLM, structured output, human approval | I can add a real job in under a minute |
-| **2. Evals** | 20 made-up ads with correct answers → accuracy per field; injection tests | Evals | Accuracy table in the README |
+| **2. Evals** | 14 made-up ads with correct answers → accuracy per field; injection tests | Evals | Accuracy table in the README |
 | **v0.1: repo public** | | | |
 | 3. Email tracker | Read rejections and interviews from Gmail (read-only) and update the status | Agents | Statuses update after my approval |
 | 4. Fit check | "How well does this job fit me?" using my CV | RAG | Fit score with reasons and sources |
@@ -40,7 +40,8 @@ Blocks 3–6 are ideas for later, in any order. A block only starts when the one
 finished.
 
 ## Evals (Block 2)
-- 20 made-up job ads in `evals/`, each with the correct fields written by me.
+- 14 made-up job ads in `evals/cases/`, each with the correct fields checked by me, plus 5 real
+  ads in `data/eval_cases/` (private).
 - Score: accuracy per field (e.g. company 100%, work mode 80%).
 - Prompt injection: ads with hidden instructions ("ignore your instructions and…") must
   not change what's extracted.

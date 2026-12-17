@@ -112,6 +112,9 @@ Add one line per new file here as it's created.
 - `tests/test_eval_run.py`: tests the eval runner with `extract_job` faked.
 - `.github/workflows/tests.yml`: GitHub Actions runs `python -m pytest` on every push and
   pull request (Windows, Python 3.13, no AI needed).
+- `README.md`: public description. Plain words for non-technical readers at the top
+  (example, eval results, safety), developer parts lower down. No real company names.
+- `LICENSE`: MIT.
 
 ## The Job model (table columns)
 | Field | Type | Notes |
