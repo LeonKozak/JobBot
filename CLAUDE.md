@@ -186,3 +186,17 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
   (like nice_to_have in the made-up set).
 - Same run, made-up ads: identical results to the baseline, so temperature 0 is repeatable.
   Slower this time (25.4 s per ad vs 19.9 s).
+- Improvement round 1 (2026-12-17), kept: the skills rule now says to include skills from
+  every part of the ad, also "nice to have", "a plus", "desirable", "advantage" and "bonus"
+  lists, and only named tools and technologies, not categories like "CRM" or "spreadsheets".
+  Before → after on all 19 ads (other fields unchanged):
+  made-up: all skills right 86% → 100%, missed 4 → 0, invented 0 → 0, 25.4 → 23.9 s per ad;
+  real: all skills right 20% → 60%, missed 7 → 4, invented 2 → 0, 50.1 → 47.8 s per ad.
+  Fixed: nice_to_have, trick_fake_end (Jira), real ad 5 (Gitflow), real ad 1 (Jira,
+  Confluence), real ad 2 (no more CRM/spreadsheets). Still wrong: real ad 3 misses SAP FI/CO, Jira,
+  ServiceNow (named inside an "is an advantage" sentence, not a list); real ad 1 misses a map-data tool
+  (only named in task sentences); plus the unchanged history_countries Milan/Italy, real ad 2
+  the email city, real ad 1 role and trick_hacked seniority.
+  Caution: "CRM" and "spreadsheets" in the prompt are the exact words the model invented on
+  real ad 2, so the real ad 2 fix may not carry over to other ads. The 19 current ads were used to
+  write this prompt; real ads added from now on are the fair check (a holdout set).
