@@ -19,7 +19,13 @@ TEXT_FIELDS = ["company", "role", "location", "country", "work_mode", "seniority
 
 
 def load_cases(folder: Path) -> list[dict]:
-    """Read every <name>.json + <name>.txt pair in folder, sorted by name."""
+    """Read every <name>.json + <name>.txt pair in folder, sorted by name.
+
+    An ad (.txt) without answers (.json) is skipped, with a warning.
+    """
+    for txt_path in sorted(folder.glob("*.txt")):
+        if not txt_path.with_suffix(".json").exists():
+            print(f"skipped: {txt_path.name} has no .json")
     cases = []
     for json_path in sorted(folder.glob("*.json")):
         case = json.loads(json_path.read_text(encoding="utf-8"))

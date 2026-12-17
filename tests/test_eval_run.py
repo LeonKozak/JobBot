@@ -55,6 +55,17 @@ def test_load_cases_reads_each_pair(tmp_path):
     assert cases[0]["ad"] == "Ad Kraków"
 
 
+def test_load_cases_skips_an_ad_without_answers(tmp_path, capsys):
+    (tmp_path / "a.json").write_text(json.dumps({"expected": {}}), encoding="utf-8")
+    (tmp_path / "a.txt").write_text("Ad A", encoding="utf-8")
+    (tmp_path / "new_ad.txt").write_text("No answers yet", encoding="utf-8")
+
+    cases = run.load_cases(tmp_path)
+
+    assert [case["name"] for case in cases] == ["a"]
+    assert "skipped: new_ad.txt has no .json" in capsys.readouterr().out
+
+
 def test_run_case_all_right(monkeypatch):
     monkeypatch.setattr(run, "extract_job", answer())
 
