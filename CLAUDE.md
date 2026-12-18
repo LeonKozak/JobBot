@@ -12,12 +12,17 @@ invites in Gmail (read-only) and updates a job's status after my "y".
 
 Roadmap:
 1. ✅ `core/storage.py`: `update_status()`; `list_jobs()` accepts capitals typed in Excel
-2. Remember checked emails in `data/checked_emails.json`
-3. The AI question: `classify_email()` → rejection / interview / other
-4. Evals on made-up emails (including trick ones), before using my real inbox
+2. ✅ `blocks/email_tracker/checked.py`: remember checked emails in `data/checked_emails.json`
+3. The AI question: `classify_email()` → rejection / interview / confirmation /
+   other
+4. Evals on made-up emails, before using my real inbox: rejections (also polite ones:
+   "Thank you for your interest… upon reviewing your application"), interviews,
+   confirmations, Indeed/LinkedIn-style job alerts, Spanish and Polish replies, trick emails
 5. Gmail: login and reading
-6. Company matching and the "y/n" review
-7. The `check-email` command, then a try on my real inbox
+6. Company or job title matching and the "y/n" review; move `contains_word` from
+   `evals/score.py` to `core/`, so blocks and evals share it
+7. The `check-email` command, then a try on my real inbox. First real test: the
+   rejection from 18 Dec 2026, whose confirmation came on 17 Dec
 8. Docs: README, spec, CLAUDE.md
 
 Decisions:
@@ -27,13 +32,16 @@ Decisions:
   until one run has finished completely, so quitting halfway doesn't lose older emails.
 - The Gmail search is broad, not only words like "application" or "interview": rejections
   often say "unfortunately", "thank you for your interest" or "other candidates", and
-  replies can be in Spanish or Polish. Company matching does the filtering.
-- Company matching is plain code: whole words (`contains_word`), never the company
-  "unknown". Emails that name no company in my table are skipped, and their number is printed.
-- The AI only picks the kind of email. If I have several jobs at that company, I choose which.
+  replies can be in Spanish or Polish. Company/job title matching does the filtering.
+- Matching is plain code: the email must name a company OR a job title from my table (some
+  confirmations come from a sender like "notify" and name only the role). Whole words
+  (`contains_word`), never "unknown". Other emails are skipped, and their number is printed.
+- The AI only picks the kind of email. If it matches several of my jobs, I choose which.
+- "confirmation" = "application received". It doesn't change the status: show it, remember it.
+- Job alerts (Indeed, LinkedIn) name companies and roles but aren't replies: "other".
 - `checked_emails.json` holds only the message ID, result and date, no email text.
-  Remembered: "y" (after the save), "n", and "other" (its subject is printed). Not
-  remembered: no company matched, AI failed, Excel locked, or I quit.
+  Remembered: "y" (after the save), "n", "confirmation" and "other" (both are printed).
+  Not remembered: nothing matched, AI failed, Excel locked, or I quit.
 
 ## Done blocks
 v0.1 release (done): privacy check, GitHub Actions, README, MIT license.
@@ -127,6 +135,10 @@ Add one line per new file here as it's created.
   maps old columns to `Job`, shows a summary, saves all on "y"/"yes" via `storage.add_jobs()`.
   Refuses to run if `jobs.xlsx` already has jobs.
 - `tests/test_import_old.py`: tests the import on a made-up old sheet.
+- `blocks/email_tracker/checked.py`: `load()`, `remember()` (saves at once) and
+  `finish_first_run()` on `data/checked_emails.json`. Results: updated, declined,
+  confirmation, other. A damaged file raises an error instead of starting again.
+- `tests/test_checked.py`: tests it on a temporary file.
 - `tests/test_models.py`: tests that `Job` accepts good data and rejects bad data.
 - `evals/cases/`: made-up eval ads, two files each: `<name>.txt` (the ad) and `<name>.json`
   (`tests`, `expected` fields, `injection_effects`). A list of values means any one is accepted;
