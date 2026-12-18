@@ -239,7 +239,7 @@ flowchart LR
 - `core/llm.py`: asks [Ollama](https://ollama.com) for JSON that matches the model's
   schema, at temperature 0 (same ad → same answer), and validates it with pydantic.
   Invalid answers are retried up to 2 times.
-- `blocks/extract/`: the prompt (the ad goes between markers and is labelled as data), and
+- `blocks/extract/`: the prompt (the ad goes between markers that it can't fake, and is labelled as data), and
   the review step: show the fields, edit one with "e", save only on "y"/"yes".
 - `blocks/email_tracker/`: `check.py` runs the whole check, `gmail.py` logs in (OAuth, only
   the `gmail.readonly` permission) and reads, `match.py` finds the jobs an email may be about

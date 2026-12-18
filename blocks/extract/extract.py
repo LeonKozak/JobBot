@@ -37,8 +37,10 @@ Only use information from the ad. Do not guess."""
 def build_prompt(ad_text: str) -> str:
     """Put the instructions and the job ad (between markers) into one prompt."""
     # Remove the markers if the ad contains them, so the ad can't fake its own end
-    # and add text that looks like it's outside the ad.
-    ad_text = ad_text.replace(START, "").replace(END, "")
+    # and add text that looks like it's outside the ad. Repeat until none is left:
+    # removing a marker hidden inside another one can leave a new, complete marker.
+    while START in ad_text or END in ad_text:
+        ad_text = ad_text.replace(START, "").replace(END, "")
     return f"{INSTRUCTIONS}\n\n{START}\n{ad_text}\n{END}"
 
 
