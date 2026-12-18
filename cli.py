@@ -6,6 +6,8 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from blocks.email_tracker.check import check_email
+from blocks.email_tracker.senders import top_senders
 from blocks.extract.extract import extract_job
 from blocks.extract.review import review_and_save
 from blocks.import_old.import_old import import_old
@@ -60,12 +62,18 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("add", help="paste a job ad and save it as a new row")
     commands.add_parser("import-old", help="one-time import of data/Applications.xlsx")
+    commands.add_parser("check-email", help="find replies in Gmail and update statuses")
+    commands.add_parser("top-senders", help="print who emails me most (last 30 days)")
 
     args = parser.parse_args()
     if args.command == "add":
         add()
     elif args.command == "import-old":
         import_old()
+    elif args.command == "check-email":
+        check_email()
+    elif args.command == "top-senders":
+        top_senders()
 
 
 # This runs main() only when the file is run as a program, not when a test imports it

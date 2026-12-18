@@ -14,8 +14,9 @@ from core import config
 # What happened to an email:
 # - updated: I said "y" and the job's status was saved
 # - declined: I said "n"
+# - unchanged: the job already had that status
 # - confirmation / other: the AI's category; the status doesn't change
-Result = Literal["updated", "declined", "confirmation", "other"]
+Result = Literal["updated", "declined", "unchanged", "confirmation", "other"]
 
 
 class CheckedEmail(BaseModel):

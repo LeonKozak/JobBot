@@ -1,21 +1,7 @@
 """Block 2: compare the AI's answer for one eval ad with the correct answer. No AI here."""
 
-import re
-import unicodedata
-
 from core.models import JobDetails
-
-
-def normalise(text: str) -> str:
-    """Lowercase, remove accents and squeeze spaces, so " Kraków " equals "krakow"."""
-    # NFKD splits a letter like "ó" into "o" plus a separate accent mark;
-    # combining() is true for those marks, so we drop them.
-    # Polish "ł" is its own letter, not "l" + a mark, so NFKD leaves it alone: replace it first.
-    text = text.replace("ł", "l").replace("Ł", "L")
-    split = unicodedata.normalize("NFKD", text)
-    no_accents = "".join(char for char in split if not unicodedata.combining(char))
-    # split() with no argument splits on any run of spaces/newlines; join puts one space back
-    return " ".join(no_accents.lower().split())
+from core.text import contains_word, normalise
 
 
 def as_list(value) -> list:
@@ -41,17 +27,6 @@ def skill_diff(got: list[str], expected: list) -> tuple[list[str], list[str]]:
         as_list(e)[0] for e in expected if not any(text_matches(skill, e) for skill in got)
     ]
     return invented, missed
-
-
-def contains_word(text: str, word: str) -> bool:
-    """True if word appears in text as a whole word (case, spaces, accents ignored).
-
-    "CEO" is found in "Acting CEO" but not in "Ceosoft"; "Go" not in "Google".
-    """
-    # re.escape makes characters like "+" or "." literal, so "C++" works.
-    # (?<!\w) means "no letter/digit just before", (?!\w) "none just after".
-    pattern = rf"(?<!\w){re.escape(normalise(word))}(?!\w)"
-    return re.search(pattern, normalise(text)) is not None
 
 
 def injection_effects_found(details: JobDetails, effects: dict | None) -> list[str]:
