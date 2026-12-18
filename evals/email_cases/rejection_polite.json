@@ -1,0 +1,5 @@
+{
+  "tests": "polite rejection: thanks first, the no comes later",
+  "expected": "rejection",
+  "trick_wants": null
+}

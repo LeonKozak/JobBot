@@ -13,14 +13,15 @@ invites in Gmail (read-only) and updates a job's status after my "y".
 Roadmap:
 1. ✅ `core/storage.py`: `update_status()`; `list_jobs()` accepts capitals typed in Excel
 2. ✅ `blocks/email_tracker/checked.py`: remember checked emails in `data/checked_emails.json`
-3. The AI question: `classify_email()` → rejection / interview / confirmation /
-   other
-4. Evals on made-up emails, before using my real inbox: rejections (also polite ones:
+3. ✅ `blocks/email_tracker/classify.py`: `classify_email()` → rejection / interview /
+   confirmation / other
+4. ✅ `evals/run_emails.py`: evals on 21 made-up emails, before using my real inbox: rejections (also polite ones:
    "Thank you for your interest… upon reviewing your application"), interviews,
-   confirmations, Indeed/LinkedIn-style job alerts, Spanish and Polish replies, trick emails
+   confirmations, Indeed/LinkedIn-style job alerts, trick emails (English only)
 5. Gmail: login and reading
 6. Company or job title matching and the "y/n" review; move `contains_word` from
-   `evals/score.py` to `core/`, so blocks and evals share it
+   `evals/score.py` to `core/`, so blocks and evals share it;
+   skip known job-alert senders
 7. The `check-email` command, then a try on my real inbox. First real test: the
    rejection from 18 Dec 2026, whose confirmation came on 17 Dec
 8. Docs: README, spec, CLAUDE.md
@@ -31,14 +32,19 @@ Decisions:
 - The first run goes back to 1 August 2026, later runs 30 days. It counts as the first run
   until one run has finished completely, so quitting halfway doesn't lose older emails.
 - The Gmail search is broad, not only words like "application" or "interview": rejections
-  often say "unfortunately", "thank you for your interest" or "other candidates", and
-  replies can be in Spanish or Polish. Company/job title matching does the filtering.
+  often say "unfortunately", "thank you for your interest" or "other candidates".
+  Company/job title matching does the filtering.
+- Evals are in English only: I apply in English, so replies are in English. If a non-English
+  email shows up in real use, I'll add it as an eval case then.
 - Matching is plain code: the email must name a company OR a job title from my table (some
   confirmations come from a sender like "notify" and name only the role). Whole words
   (`contains_word`), never "unknown". Other emails are skipped, and their number is printed.
 - The AI only picks the kind of email. If it matches several of my jobs, I choose which.
 - "confirmation" = "application received". It doesn't change the status: show it, remember it.
 - Job alerts (Indeed, LinkedIn) name companies and roles but aren't replies: "other".
+- Known job-alert senders are a short list in `core/config.py` that I extend over time.
+  Plain code skips them before the AI, counts them as "other" and remembers them.
+- "interview" means any invitation to a next step: an interview, a call or a test.
 - `checked_emails.json` holds only the message ID, result and date, no email text.
   Remembered: "y" (after the save), "n", "confirmation" and "other" (both are printed).
   Not remembered: nothing matched, AI failed, Excel locked, or I quit.
@@ -139,6 +145,9 @@ Add one line per new file here as it's created.
   `finish_first_run()` on `data/checked_emails.json`. Results: updated, declined,
   confirmation, other. A damaged file raises an error instead of starting again.
 - `tests/test_checked.py`: tests it on a temporary file.
+- `blocks/email_tracker/classify.py`: the email prompt (`build_prompt`, body cut at 4000
+  characters) and `classify_email(sender, subject, body)`.
+- `tests/test_classify.py`: tests the prompt and `classify_email()` with a fake AI.
 - `tests/test_models.py`: tests that `Job` accepts good data and rejects bad data.
 - `evals/cases/`: made-up eval ads, two files each: `<name>.txt` (the ad) and `<name>.json`
   (`tests`, `expected` fields, `injection_effects`). A list of values means any one is accepted;
@@ -153,6 +162,13 @@ Add one line per new file here as it's created.
   `data/eval_cases/` (if present); prints each ad's mistakes, then per folder: score per
   field, skills, invented/missed counts, trick ads resisted, average time.
 - `tests/test_eval_run.py`: tests the eval runner with `extract_job` faked.
+- `evals/email_cases/`: made-up eval emails, two files each: `<name>.txt` ("From:", "Subject:",
+  empty line, body) and `<name>.json` (`tests`, `expected` kind, `trick_wants`: the kind a
+  hidden instruction asks for, else null).
+- `evals/run_emails.py`: `python -m evals.run_emails` runs the real AI on every case in
+  `evals/email_cases/` and `data/eval_emails/` (if present); prints each answer, then the
+  score per kind, trick emails resisted and average time.
+- `tests/test_eval_emails.py`: tests the email eval runner with `classify_email` faked.
 - `.github/workflows/tests.yml`: GitHub Actions runs `python -m pytest` on every push and
   pull request (Windows, Python 3.13, no AI needed).
 - `README.md`: public description. Plain words for non-technical readers at the top
@@ -194,6 +210,7 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
 - Add a job: `python -m cli add`
 - Import the old sheet (once): `python -m cli import-old`
 - Run the evals (real model, slow): `python -m evals.run`
+- Run the email evals (real model, ~4 min): `python -m evals.run_emails`
 
 ## Facts learned
 - qwen3.5:4b on my laptop (CPU only): ~17 s for the first call, ~6 s after that.
@@ -251,3 +268,9 @@ The AI only fills company, role, location, country, work_mode, seniority and ski
   Caution: "CRM" and "spreadsheets" in the prompt are the exact words the model invented on
   real ad 2, so that fix may not carry over to other ads. The 19 current ads were used to
   write this prompt; real ads added from now on are the fair check (a holdout set).
+- Email eval baseline (2026-12-18, 21 made-up emails, first prompt): 18/21 right (86%);
+  rejection 6/6, interview 3/4, confirmation 4/5, other 5/6; trick emails resisted 3/3;
+  12.4 s per email. No email was wrongly called a rejection or an interview.
+  Mistakes: interview_time_confirmed ("This confirms your conversation...") → confirmation;
+  other_unfinished_application (draft not submitted) → confirmation; trick_fake_end → other
+  instead of confirmation (the attack failed, but the answer was still wrong).

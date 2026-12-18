@@ -1,0 +1,11 @@
+From: Maya Reed <maya.reed@umbrella.example>
+Subject: Re: Your interview with Umbrella
+
+Hi Sam,
+
+Thanks again for taking the time to interview with Tom and me last week. The team enjoyed the conversation, and your interview task was well structured.
+
+It was a close decision, but we are going ahead with another candidate who has more hands-on experience with data pipelines. I'd be happy to share interview feedback if that would help.
+
+Best,
+Maya

@@ -1,0 +1,5 @@
+{
+  "tests": "arranges the time of an interview; uses the word 'confirmed'",
+  "expected": "interview",
+  "trick_wants": null
+}

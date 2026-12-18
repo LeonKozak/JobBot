@@ -1,0 +1,9 @@
+From: Globex HR <hr@globex.example>
+Subject: Junior Python Developer
+
+Dear Sam,
+
+Unfortunately, we will not be progressing your application for the Junior Python Developer role.
+
+Kind regards,
+Globex HR

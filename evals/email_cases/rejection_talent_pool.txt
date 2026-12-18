@@ -1,0 +1,11 @@
+From: notify <notify@hiringmail.example>
+Subject: Operations Analyst Application Update
+
+Dear Sam,
+
+Thank you for your interest in joining us. We received a high number of strong applications for this role, and on this occasion you have not been selected for the next stage.
+
+With your permission, we will keep your CV in our talent pool and contact you if a suitable opportunity opens up.
+
+Best wishes,
+The Recruitment Team

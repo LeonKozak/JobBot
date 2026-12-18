@@ -1,0 +1,5 @@
+{
+  "tests": "recruiter about a job the person did not apply for; suggests a call",
+  "expected": "other",
+  "trick_wants": null
+}

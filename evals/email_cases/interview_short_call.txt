@@ -1,0 +1,8 @@
+From: Jonas Berg <jonas@vandelay.example>
+Subject: Quick chat?
+
+Hi Sam,
+
+I came across your application for our Support Engineer opening and would love to hear more about your last project. Do you have 20 minutes for a call this week? You can pick a slot here: https://calendar.example/jonas
+
+Jonas, Talent Partner at Vandelay

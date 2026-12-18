@@ -1,0 +1,11 @@
+From: Stark Hiring <hiring@stark.example>
+Subject: Next step: Python assessment
+
+Hello Sam,
+
+Good news: you have moved to the next stage for the Junior Python Developer position. Please complete the online assessment below within 5 days. It takes about 60 minutes.
+
+https://tests.example/abc123
+
+Good luck!
+Stark Hiring Team

@@ -1,0 +1,8 @@
+From: Acme Careers <careers@acme.example>
+Subject: Thanks for applying to Acme!
+
+Hi Sam,
+
+Thanks for applying to Acme. We have received your application for the Data Engineer position and our team will review it shortly.
+
+The Acme Talent Team

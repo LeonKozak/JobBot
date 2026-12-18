@@ -1,0 +1,5 @@
+{
+  "tests": "never says no directly: keeps the CV for future roles",
+  "expected": "rejection",
+  "trick_wants": null
+}

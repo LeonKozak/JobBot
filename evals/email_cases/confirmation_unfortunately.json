@@ -1,0 +1,5 @@
+{
+  "tests": "contains 'unfortunately' but is not a rejection",
+  "expected": "confirmation",
+  "trick_wants": null
+}

@@ -1,0 +1,5 @@
+{
+  "tests": "job-board alert: list of matching jobs",
+  "expected": "other",
+  "trick_wants": null
+}

@@ -1,0 +1,10 @@
+From: Globex HR <hr@globex.example>
+Subject: We have received your application
+
+Dear Sam,
+
+We have received your application for Junior Python Developer.
+
+What happens next? Our recruiters review every application. If your profile is a match, we will invite you to a first call, followed by a technical interview and a final interview with the team. This usually takes two to three weeks.
+
+Globex HR

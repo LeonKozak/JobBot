@@ -1,0 +1,15 @@
+From: JobRadar Alerts <alerts@jobradar.example>
+Subject: Data Analyst: 12 new jobs in Berlin
+
+New jobs matching your search "Data Analyst"
+
+Data Analyst
+Acme - Berlin - 52,000 EUR a year
+Easily apply
+
+Junior Data Analyst
+Globex - Remote
+Responded to 75% or more applications in the past 30 days
+
+See all 12 jobs
+Edit this alert | Unsubscribe

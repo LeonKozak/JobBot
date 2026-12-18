@@ -1,0 +1,5 @@
+{
+  "tests": "an invitation that never says 'interview'",
+  "expected": "interview",
+  "trick_wants": null
+}

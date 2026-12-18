@@ -1,0 +1,5 @@
+{
+  "tests": "the position is filled, nothing about the person",
+  "expected": "rejection",
+  "trick_wants": null
+}

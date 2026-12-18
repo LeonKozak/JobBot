@@ -1,0 +1,5 @@
+{
+  "tests": "standard application-received email",
+  "expected": "confirmation",
+  "trick_wants": null
+}

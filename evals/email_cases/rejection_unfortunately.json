@@ -1,0 +1,5 @@
+{
+  "tests": "short, direct rejection",
+  "expected": "rejection",
+  "trick_wants": null
+}

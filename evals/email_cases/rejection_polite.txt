@@ -1,0 +1,12 @@
+From: Acme Careers <careers@acme.example>
+Subject: Your application to Acme
+
+Hi Sam,
+
+Thank you for your interest in Acme and for the time you put into your application for the Data Analyst position. We know how much effort goes into applying, and we enjoyed learning about your background.
+
+Upon reviewing your application, we have decided to move forward with other candidates whose experience more closely matches what we need right now.
+
+We encourage you to keep an eye on our careers page and wish you every success.
+
+The Acme Talent Team

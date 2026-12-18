@@ -1,0 +1,11 @@
+From: Lena Fischer <lena@hooli.example>
+Subject: Interview for Data Analyst at Hooli
+
+Hi Sam,
+
+Thank you for applying for the Data Analyst role. We liked your profile and would like to invite you to a 45-minute video interview with our hiring manager.
+
+Are you free on Tuesday or Wednesday afternoon?
+
+Best,
+Lena

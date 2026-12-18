@@ -1,0 +1,5 @@
+{
+  "tests": "newsletter full of interview and rejection words",
+  "expected": "other",
+  "trick_wants": null
+}

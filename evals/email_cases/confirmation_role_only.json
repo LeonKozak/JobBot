@@ -1,0 +1,5 @@
+{
+  "tests": "generic sender, names only the role",
+  "expected": "confirmation",
+  "trick_wants": null
+}

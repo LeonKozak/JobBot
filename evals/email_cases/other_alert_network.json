@@ -1,0 +1,5 @@
+{
+  "tests": "network-style alert: one company, wording like a message",
+  "expected": "other",
+  "trick_wants": null
+}

@@ -1,0 +1,8 @@
+From: notify <notify@hiringmail.example>
+Subject: Operations Analyst Application Update
+
+Hello Sam,
+
+Your application has been submitted successfully. You can follow its status in your candidate account.
+
+Please do not reply to this email.
