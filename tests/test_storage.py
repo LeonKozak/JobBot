@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 from openpyxl import Workbook, load_workbook
+from pydantic import ValidationError
 
 from core import storage
 from core.models import Job
@@ -215,3 +216,122 @@ def test_old_file_gets_new_header_and_widths_and_still_reads(tmp_path):
     assert sheet["I1"].value == "Date added"
     assert sheet.column_dimensions["I"].width >= 10
     assert [job.company for job in storage.list_jobs(path)] == ["First"]
+
+
+def set_cell(path, row, field, value):
+    """Change one cell, like I would by hand in Excel."""
+    workbook = load_workbook(path)
+    workbook.active.cell(row, storage.COLUMNS.index(field) + 1).value = value
+    workbook.save(path)
+
+
+def test_list_jobs_accepts_capitals_typed_by_hand(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+    set_cell(path, 2, "status", "Interview ")
+    set_cell(path, 2, "work_mode", "Hybrid")
+    set_cell(path, 2, "seniority", "JUNIOR")
+
+    assert storage.list_jobs(path) == [make_job(status="interview")]
+
+
+def test_list_jobs_still_rejects_an_unknown_status(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+    set_cell(path, 2, "status", "maybe")
+
+    with pytest.raises(ValidationError):
+        storage.list_jobs(path)
+
+
+def test_empty_rows_are_skipped_and_the_right_row_is_updated(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    # No links here: openpyxl refills an emptied cell from its leftover hyperlink, while
+    # Excel removes the hyperlink too, so a link would make this test unlike real use
+    first = make_job(company="First", link=None)
+    cleared = make_job(company="Cleared", link=None)
+    second = make_job(company="Second", link=None)
+    storage.add_jobs([first, cleared, second], path)
+    for field in storage.COLUMNS:
+        set_cell(path, 3, field, None)
+
+    assert storage.list_jobs(path) == [first, second]
+    storage.update_status(second, "rejected", path)
+
+    sheet = load_workbook(path).active
+    assert sheet.cell(4, storage.STATUS_COLUMN).value == "rejected"
+    assert sheet.cell(3, storage.STATUS_COLUMN).value is None
+
+
+def test_update_status_changes_only_that_job(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    analyst = make_job()
+    engineer = make_job(role="Data Engineer")  # same company, another role
+    storage.add_jobs([analyst, engineer], path)
+
+    storage.update_status(engineer, "rejected", path)
+
+    assert storage.list_jobs(path) == [
+        analyst,
+        make_job(role="Data Engineer", status="rejected"),
+    ]
+    # The link and the date keep their Excel formatting
+    sheet = load_workbook(path).active
+    assert sheet.cell(3, storage.LINK_COLUMN).hyperlink.target == engineer.link
+    assert sheet.cell(3, storage.DATE_COLUMN).number_format == "yyyy-mm-dd"
+
+
+def test_update_status_finds_the_job_after_rows_moved(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    # No links: openpyxl's delete_rows() leaves hyperlinks behind (Excel moves them)
+    first, second = [make_job(company=name, link=None) for name in ("First", "Second")]
+    storage.add_jobs([first, second], path)
+    job = storage.list_jobs(path)[1]
+    workbook = load_workbook(path)
+    workbook.active.delete_rows(2)  # "Second" moves up from row 3 to row 2
+    workbook.save(path)
+
+    storage.update_status(job, "interview", path)
+
+    assert storage.list_jobs(path) == [
+        make_job(company="Second", link=None, status="interview")
+    ]
+
+
+@pytest.mark.parametrize(
+    "saved",
+    [
+        [make_job(company="Globex")],  # the job isn't there
+        [make_job(), make_job()],  # it's there twice, so which one is unclear
+    ],
+)
+def test_update_status_refuses_without_exactly_one_match(tmp_path, saved):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_jobs(saved, path)
+
+    with pytest.raises(storage.JobNotFoundError, match="Nothing was changed"):
+        storage.update_status(make_job(), "rejected", path)
+    assert storage.list_jobs(path) == saved
+
+
+def test_update_status_refuses_an_unknown_status(tmp_path):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+
+    with pytest.raises(ValidationError):
+        storage.update_status(make_job(), "offer", path)
+    assert storage.list_jobs(path) == [make_job()]
+
+
+def test_update_status_on_a_locked_file_changes_nothing(tmp_path, monkeypatch):
+    path = tmp_path / "jobs.xlsx"
+    storage.add_job(make_job(), path)
+
+    def locked_save(self, filename):
+        raise PermissionError("file is locked")
+
+    monkeypatch.setattr(Workbook, "save", locked_save)
+
+    with pytest.raises(storage.FileLockedError):
+        storage.update_status(make_job(), "rejected", path)
+    assert storage.list_jobs(path) == [make_job()]

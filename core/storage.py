@@ -27,6 +27,8 @@ HEADERS = {
     "date_added": "Date added",
     "status": "Status",
 }
+# Fields that only allow a few fixed words, all lowercase (see core/models.py)
+CHOICE_FIELDS = ["work_mode", "seniority", "status"]
 MAX_WIDTH = 50  # a very long link or skills list shouldn't make a column huge
 LAST_COLUMN = get_column_letter(len(COLUMNS))  # "J"
 LINK_COLUMN = COLUMNS.index("link") + 1  # Excel counts columns from 1, Python from 0
@@ -46,6 +48,10 @@ COLOUR_RANGE = f"A2:{LAST_COLUMN}1048576"
 
 class FileLockedError(Exception):
     """The Excel file can't be opened or saved, usually because it's open in Excel."""
+
+
+class JobNotFoundError(Exception):
+    """The job to update isn't in the table exactly once."""
 
 
 def add_job(job: Job, path: Path = config.JOBS_FILE) -> None:
@@ -90,11 +96,44 @@ def list_jobs(path: Path = config.JOBS_FILE) -> list[Job]:
     """Read every row of the table back as a Job. No file yet means no jobs."""
     if not path.exists():
         return []
-    sheet = _open(path).active
+    return [job for _, job in _read_rows(_open(path).active)]
 
-    jobs = []
-    # min_row=2 skips the header row; values_only=True gives plain values, not cells
-    for row in sheet.iter_rows(min_row=2, values_only=True):
+
+def update_status(job: Job, new_status: str, path: Path = config.JOBS_FILE) -> None:
+    """Change the status of one job that is already in the table.
+
+    The job is found by comparing all its fields, not by row number, because I may
+    have sorted or deleted rows in Excel since it was read. If it isn't there exactly
+    once, JobNotFoundError is raised and nothing is changed.
+    """
+    # Building a new Job makes pydantic check the status: a wrong one raises
+    # ValidationError. In {**a, "status": x}, ** copies dict a, then status is replaced.
+    updated = Job(**{**job.model_dump(), "status": new_status})
+
+    workbook = _open(path)
+    sheet = workbook.active
+    # == on two Jobs is true only if every field is the same
+    matches = [row for row, saved_job in _read_rows(sheet) if saved_job == job]
+    if len(matches) != 1:
+        raise JobNotFoundError(
+            f"Expected 1 row for {job.company}, {job.role}, but found {len(matches)}. "
+            "Nothing was changed."
+        )
+
+    sheet.cell(matches[0], STATUS_COLUMN).value = updated.status
+    _format_sheet(sheet)
+    _add_status_colours(sheet)
+    _save(workbook, path)
+
+
+def _read_rows(sheet) -> list[tuple[int, Job]]:
+    """Read every job in the sheet, each with its Excel row number: [(2, job), ...]."""
+    rows = []
+    # min_row=2 skips the header row; values_only=True gives plain values, not cells.
+    # enumerate(..., start=2) counts along, so the number is the real Excel row.
+    for number, row in enumerate(sheet.iter_rows(min_row=2, values_only=True), start=2):
+        if all(value is None for value in row):
+            continue  # an empty row, e.g. left behind after clearing cells in Excel
         # Pairs each field with its value by position (1st column = company, ...),
         # so the header text in Excel doesn't matter here
         values = dict(zip(COLUMNS, row))
@@ -103,8 +142,12 @@ def list_jobs(path: Path = config.JOBS_FILE) -> list[Job]:
         if isinstance(values["date_added"], datetime):
             # openpyxl reads Excel dates back as datetime; keep only the date part
             values["date_added"] = values["date_added"].date()
-        jobs.append(Job(**values))
-    return jobs
+        for field in CHOICE_FIELDS:
+            if isinstance(values[field], str):
+                # "Interview " typed by hand in Excel counts as "interview"
+                values[field] = values[field].strip().lower()
+        rows.append((number, Job(**values)))
+    return rows
 
 
 def _format_sheet(sheet) -> None:
